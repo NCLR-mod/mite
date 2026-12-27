@@ -9,3 +9,5 @@ crate-type = ["rlib", "cdylib"]
 horizon-mod-api = { path = "../buildenv/horizon-current/crates/horizon-mod-api" }
 [package.metadata.horizon]
 sdk = "2da1c007d805b4090fc10812762944a3d1a59667"
+
+[workspace]
