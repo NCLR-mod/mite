@@ -1,0 +1,15 @@
+{
+  "title": "itemGroup.mite.foods",
+  "icon": "mite:orange",
+  "items": [
+    "mite:edible_wheat_seeds",
+    "mite:orange",
+    "mite:pear",
+    "mite:peach",
+    "mite:cherry",
+    "mite:plum",
+    "mite:wild_grapes",
+    "mite:meat_skewer",
+    "mite:fruit_salad"
+  ]
+}

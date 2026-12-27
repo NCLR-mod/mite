@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:furnace",
+  "properties": {
+    "hardness": 0.9
+  },
+  "item": true,
+  "components": {
+    "minecraft:max_stack_size": 4
+  }
+}

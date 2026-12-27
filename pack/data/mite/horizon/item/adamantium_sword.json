@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:netherite_sword",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 204800,
+    "minecraft:enchantable": {
+      "value": 17
+    }
+  }
+}

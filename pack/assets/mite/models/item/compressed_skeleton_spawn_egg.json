@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mite:item/compressed_skeleton_spawn_egg"
+  }
+}

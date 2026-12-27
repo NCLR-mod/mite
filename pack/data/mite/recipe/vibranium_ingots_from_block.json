@@ -1,0 +1,10 @@
+{
+  "result": {
+    "id": "mite:vibranium",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:block_vibranium"
+  ]
+}

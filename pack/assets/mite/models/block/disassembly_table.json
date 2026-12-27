@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/polished_andesite",
+    "down": "minecraft:block/stripped_spruce_log_top",
+    "up": "mite:block/disassembly_table_top",
+    "north": "mite:block/disassembly_table_side",
+    "south": "mite:block/disassembly_table_side",
+    "west": "mite:block/disassembly_table_side",
+    "east": "mite:block/disassembly_table_side"
+  }
+}

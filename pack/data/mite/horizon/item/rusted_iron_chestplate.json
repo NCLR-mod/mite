@@ -1,0 +1,22 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 64,
+    "minecraft:damage": 0,
+    "minecraft:equippable": {
+      "slot": "chest",
+      "asset_id": "mite:rusted_iron",
+      "equip_sound": "minecraft:item.armor.equip_iron"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:rusted_iron_chestplate_armor",
+        "amount": 2.0,
+        "operation": "add_value",
+        "slot": "chest"
+      }
+    ]
+  }
+}

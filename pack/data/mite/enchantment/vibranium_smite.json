@@ -1,0 +1,54 @@
+{
+  "description": {
+    "translate": "enchantment.mite.vibranium_smite"
+  },
+  "supported_items": [
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword",
+    "mite:vibranium_war_hammer"
+  ],
+  "primary_items": [
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword",
+    "mite:vibranium_war_hammer"
+  ],
+  "weight": 6,
+  "max_level": 7,
+  "min_cost": {
+    "base": 2,
+    "per_level_above_first": 11
+  },
+  "max_cost": {
+    "base": 52,
+    "per_level_above_first": 11
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:damage": [
+      {
+        "requirements": {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type": "#minecraft:sensitive_to_smite"
+          }
+        },
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:linear",
+            "base": 2.5,
+            "per_level_above_first": 2.5
+          }
+        }
+      }
+    ]
+  }
+}

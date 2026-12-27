@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/shadow",
+  "attributes": {
+    "minecraft:max_health": 48,
+    "minecraft:movement_speed": 0.2484,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 2
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.zombie_villager.hurt",
+    "death": "minecraft:entity.zombie_villager.death",
+    "ambient": "minecraft:entity.zombie_villager.ambient"
+  }
+}

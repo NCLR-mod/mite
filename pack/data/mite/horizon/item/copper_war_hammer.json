@@ -1,0 +1,41 @@
+{
+  "template": "minecraft:iron_pickaxe",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 8000,
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:tool": {
+      "default_mining_speed": 1,
+      "damage_per_block": 1,
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_stone_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/pickaxe",
+          "speed": 5.25,
+          "correct_for_drops": true
+        }
+      ]
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "mite:copper_war_hammer_attack_damage",
+        "amount": 4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "mite:copper_war_hammer_attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

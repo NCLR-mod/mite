@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:wither_skeleton",
+  "texture": "mite:entity/ancient_bone_lord",
+  "attributes": {
+    "minecraft:max_health": 29,
+    "minecraft:movement_speed": 0.2916,
+    "minecraft:attack_damage": 8,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 5
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.wither_skeleton.hurt",
+    "death": "minecraft:entity.wither_skeleton.death",
+    "ambient": "minecraft:entity.wither_skeleton.ambient"
+  }
+}

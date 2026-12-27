@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/ghoul",
+  "attributes": {
+    "minecraft:max_health": 48,
+    "minecraft:movement_speed": 0.3024,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 1
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.husk.hurt",
+    "death": "minecraft:entity.husk.death",
+    "ambient": "minecraft:entity.husk.ambient"
+  }
+}

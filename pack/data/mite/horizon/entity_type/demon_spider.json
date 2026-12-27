@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:cave_spider",
+  "texture": "mite:entity/demon_spider",
+  "attributes": {
+    "minecraft:max_health": 22,
+    "minecraft:movement_speed": 0.3672,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 28,
+    "minecraft:armor": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "result": {
+    "id": "mite:furnace_vibranium",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "VOV",
+    "DND",
+    "VOV"
+  ],
+  "key": {
+    "V": "mite:vibranium",
+    "O": "minecraft:obsidian",
+    "D": "minecraft:diamond",
+    "N": "mite:furnace_netherrack"
+  }
+}

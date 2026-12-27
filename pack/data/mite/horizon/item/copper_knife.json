@@ -1,0 +1,26 @@
+{
+  "template": "minecraft:iron_sword",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 1600,
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "mite:copper_knife_attack_damage",
+        "amount": 2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "mite:copper_knife_attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

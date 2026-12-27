@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:replace_single_block",
+  "targets": [
+    {
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:stone"
+      },
+      "state": "minecraft:mycelium"
+    },
+    {
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:deepslate"
+      },
+      "state": "minecraft:mycelium"
+    }
+  ]
+}

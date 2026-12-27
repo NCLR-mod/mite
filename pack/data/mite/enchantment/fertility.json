@@ -1,0 +1,68 @@
+{
+  "description": {
+    "translate": "enchantment.mite.fertility"
+  },
+  "supported_items": [
+    "minecraft:wooden_hoe",
+    "minecraft:stone_hoe",
+    "minecraft:copper_hoe",
+    "minecraft:iron_hoe",
+    "minecraft:golden_hoe",
+    "minecraft:diamond_hoe",
+    "minecraft:netherite_hoe",
+    "mite:adamantium_hoe",
+    "mite:adamantium_mattock",
+    "mite:adamantium_scythe",
+    "mite:ancient_metal_hoe",
+    "mite:ancient_metal_mattock",
+    "mite:ancient_metal_scythe",
+    "mite:copper_hoe",
+    "mite:copper_mattock",
+    "mite:copper_scythe",
+    "mite:iron_hoe",
+    "mite:iron_mattock",
+    "mite:iron_scythe",
+    "mite:mithril_hoe",
+    "mite:mithril_mattock",
+    "mite:mithril_scythe"
+  ],
+  "primary_items": [
+    "minecraft:wooden_hoe",
+    "minecraft:stone_hoe",
+    "minecraft:copper_hoe",
+    "minecraft:iron_hoe",
+    "minecraft:golden_hoe",
+    "minecraft:diamond_hoe",
+    "minecraft:netherite_hoe",
+    "mite:adamantium_hoe",
+    "mite:adamantium_mattock",
+    "mite:adamantium_scythe",
+    "mite:ancient_metal_hoe",
+    "mite:ancient_metal_mattock",
+    "mite:ancient_metal_scythe",
+    "mite:copper_hoe",
+    "mite:copper_mattock",
+    "mite:copper_scythe",
+    "mite:iron_hoe",
+    "mite:iron_mattock",
+    "mite:iron_scythe",
+    "mite:mithril_hoe",
+    "mite:mithril_mattock",
+    "mite:mithril_scythe"
+  ],
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

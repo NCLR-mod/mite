@@ -1,0 +1,33 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/invisible_stalker",
+  "attributes": {
+    "minecraft:max_health": 24,
+    "minecraft:movement_speed": 0.2484,
+    "minecraft:attack_damage": 4,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 1
+  },
+  "model": "mite:elemental#main",
+  "sounds": {
+    "ambient": "mite:mob.invisiblestalker.ambient",
+    "step": "none",
+    "hurt": "mite:mob.invisiblestalker.hurt",
+    "death": "mite:mob.invisiblestalker.death"
+  },
+  "animation": {
+    "parts": [
+      {
+        "name": "left_arm",
+        "base": -1.57,
+        "swing": 1.2
+      },
+      {
+        "name": "right_arm",
+        "base": -1.57,
+        "swing": 1.2
+      }
+    ]
+  },
+  "fire_immune": true
+}

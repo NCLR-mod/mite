@@ -1,0 +1,7 @@
+{
+  "template": "minecraft:anvil",
+  "item": true,
+  "components": {
+    "minecraft:max_stack_size": 1
+  }
+}

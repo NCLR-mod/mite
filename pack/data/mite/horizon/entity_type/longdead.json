@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/longdead",
+  "attributes": {
+    "minecraft:max_health": 14,
+    "minecraft:movement_speed": 0.3132,
+    "minecraft:attack_damage": 6,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 1
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.skeleton.hurt",
+    "death": "minecraft:entity.skeleton.death",
+    "ambient": "minecraft:entity.skeleton.ambient"
+  }
+}

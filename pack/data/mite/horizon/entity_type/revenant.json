@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/revenant",
+  "attributes": {
+    "minecraft:max_health": 46,
+    "minecraft:movement_speed": 0.3024,
+    "minecraft:attack_damage": 12,
+    "minecraft:follow_range": 64,
+    "minecraft:armor": 3
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.zombie.hurt",
+    "death": "minecraft:entity.zombie.death",
+    "ambient": "minecraft:entity.zombie.ambient"
+  }
+}

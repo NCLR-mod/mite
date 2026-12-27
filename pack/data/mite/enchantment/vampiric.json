@@ -1,0 +1,76 @@
+{
+  "description": {
+    "translate": "enchantment.mite.vampiric"
+  },
+  "supported_items": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:copper_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "mite:adamantium_dagger",
+    "mite:adamantium_sword",
+    "mite:ancient_metal_dagger",
+    "mite:ancient_metal_sword",
+    "mite:copper_dagger",
+    "mite:copper_sword",
+    "mite:iron_dagger",
+    "mite:iron_sword",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword",
+    "mite:adamantium_scythe",
+    "mite:ancient_metal_scythe",
+    "mite:copper_scythe",
+    "mite:iron_scythe"
+  ],
+  "primary_items": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:copper_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "mite:adamantium_dagger",
+    "mite:adamantium_sword",
+    "mite:ancient_metal_dagger",
+    "mite:ancient_metal_sword",
+    "mite:copper_dagger",
+    "mite:copper_sword",
+    "mite:iron_dagger",
+    "mite:iron_sword",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword",
+    "mite:adamantium_scythe",
+    "mite:ancient_metal_scythe",
+    "mite:copper_scythe",
+    "mite:iron_scythe"
+  ],
+  "weight": 1,
+  "max_level": 5,
+  "min_cost": {
+    "base": 11,
+    "per_level_above_first": 20
+  },
+  "max_cost": {
+    "base": 61,
+    "per_level_above_first": 20
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "mite:vampiric_hit"
+        }
+      }
+    ]
+  }
+}

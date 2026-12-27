@@ -1,0 +1,18 @@
+{
+  "result": {
+    "id": "mite:vibranium_bow",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NSL",
+    "SVL",
+    "NSL"
+  ],
+  "key": {
+    "S": "mite:obsidian_stick",
+    "V": "mite:vibranium",
+    "L": "minecraft:string",
+    "N": "mite:vibranium_nugget"
+  }
+}

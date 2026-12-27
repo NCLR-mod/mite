@@ -1,0 +1,17 @@
+{
+  "template": "minecraft:wolf",
+  "texture": "mite:entity/hellhound",
+  "attributes": {
+    "minecraft:max_health": 24,
+    "minecraft:movement_speed": 0.43,
+    "minecraft:attack_damage": 4,
+    "minecraft:follow_range": 24,
+    "minecraft:armor": 2
+  },
+  "fire_immune": true,
+  "sounds": {
+    "ambient": "mite:mob.hellhound.ambient",
+    "hurt": "mite:mob.hellhound.hurt",
+    "death": "mite:mob.hellhound.death"
+  }
+}

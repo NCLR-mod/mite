@@ -1,0 +1,18 @@
+{
+  "result": {
+    "id": "mite:adamantium_ingot",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget",
+    "mite:adamantium_nugget"
+  ]
+}

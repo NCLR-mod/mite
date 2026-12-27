@@ -1,0 +1,55 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/ancient_dragon",
+  "attributes": {
+    "minecraft:max_health": 600,
+    "minecraft:movement_speed": 0.23,
+    "minecraft:attack_damage": 15,
+    "minecraft:follow_range": 16,
+    "minecraft:armor": 12,
+    "minecraft:scale": 2.25
+  },
+  "model": "mite:ancient_dragon#main",
+  "sounds": {
+    "ambient": "none",
+    "step": "none"
+  },
+  "shadow_radius": 3.0,
+  "animation": {
+    "parts": [
+      {
+        "name": "rightLeg",
+        "base": 0.75,
+        "frequency": 0.6662,
+        "phase": 0,
+        "amplitude": 1.4,
+        "use_walk": true
+      },
+      {
+        "name": "leftLeg",
+        "base": 0.75,
+        "frequency": 0.6662,
+        "phase": 3.14159265,
+        "amplitude": 1.4,
+        "use_walk": true
+      },
+      {
+        "name": "leftArm",
+        "base": -1.0,
+        "frequency": 0.6662,
+        "phase": 3.14159265,
+        "amplitude": 0.28,
+        "use_walk": true
+      },
+      {
+        "name": "rightArm",
+        "base": -1.0,
+        "frequency": 0.6662,
+        "phase": 0,
+        "amplitude": 0.28,
+        "use_walk": true
+      }
+    ]
+  },
+  "fire_immune": true
+}

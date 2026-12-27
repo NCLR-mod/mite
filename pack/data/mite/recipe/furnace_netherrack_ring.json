@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "mite:furnace_netherrack",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "N N",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:netherrack"
+  }
+}

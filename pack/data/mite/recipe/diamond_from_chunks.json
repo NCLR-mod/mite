@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:diamond_chunk",
+    "mite:diamond_chunk",
+    "mite:diamond_chunk",
+    "mite:diamond_chunk"
+  ],
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1
+  }
+}

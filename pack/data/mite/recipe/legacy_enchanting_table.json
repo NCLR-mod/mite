@@ -1,0 +1,10 @@
+{
+  "result": {
+    "id": "mite:diamond_enchanting_table",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:enchanting_table"
+  ]
+}

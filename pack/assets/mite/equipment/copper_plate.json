@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mite:copper_plate"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mite:copper_plate"
+      }
+    ]
+  }
+}

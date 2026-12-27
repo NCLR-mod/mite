@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:netherite_boots",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:equippable": {
+      "slot": "feet",
+      "asset_id": "mite:vibranium",
+      "equip_sound": "minecraft:item.armor.equip_diamond"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:crafting_table",
+  "properties": {
+    "hardness": 2.5
+  },
+  "item": true,
+  "components": {
+    "minecraft:max_stack_size": 4
+  }
+}

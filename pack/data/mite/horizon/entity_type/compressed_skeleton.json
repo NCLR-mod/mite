@@ -1,0 +1,12 @@
+{
+  "template": "minecraft:skeleton",
+  "attributes": {
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 3
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.skeleton.hurt",
+    "death": "minecraft:entity.skeleton.death",
+    "ambient": "minecraft:entity.skeleton.ambient"
+  }
+}

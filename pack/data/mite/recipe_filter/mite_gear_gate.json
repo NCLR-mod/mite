@@ -1,0 +1,296 @@
+{
+  "filters": [
+    {
+      "output": "minecraft:wooden_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:wooden_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:wooden_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:wooden_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:wooden_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:stone_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_pickaxe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_shovel",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_hoe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_sword",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_spear",
+      "remove": true
+    },
+    {
+      "output": "minecraft:leather_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:leather_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:leather_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:leather_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:chainmail_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:chainmail_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:chainmail_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:chainmail_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:copper_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:iron_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:golden_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:diamond_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_chestplate",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_leggings",
+      "remove": true
+    },
+    {
+      "output": "minecraft:netherite_boots",
+      "remove": true
+    },
+    {
+      "output": "minecraft:turtle_helmet",
+      "remove": true
+    },
+    {
+      "output": "minecraft:crafting_table",
+      "remove": true
+    },
+    {
+      "id": "minecraft:enchanting_table",
+      "output": "minecraft:enchanting_table",
+      "replace_output": {
+        "from": "minecraft:enchanting_table",
+        "to": "mite:diamond_enchanting_table"
+      }
+    }
+  ]
+}

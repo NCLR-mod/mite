@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:cave_spider",
+  "texture": "mite:entity/black_widow_spider",
+  "attributes": {
+    "minecraft:max_health": 10,
+    "minecraft:movement_speed": 0.3456,
+    "minecraft:attack_damage": 1,
+    "minecraft:follow_range": 28,
+    "minecraft:armor": 1
+  }
+}

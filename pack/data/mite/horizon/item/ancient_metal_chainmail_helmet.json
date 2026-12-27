@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:chainmail_helmet",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 80,
+    "minecraft:damage": 0,
+    "minecraft:equippable": {
+      "slot": "head",
+      "asset_id": "mite:ancient_metal_chainmail",
+      "equip_sound": "minecraft:item.armor.equip_chainmail"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:ancient_metal_chainmail_helmet_armor",
+        "amount": 1.25,
+        "operation": "add_value",
+        "slot": "head"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 40
+    }
+  }
+}

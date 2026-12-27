@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:netherite_leggings",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:equippable": {
+      "slot": "legs",
+      "asset_id": "mite:vibranium",
+      "equip_sound": "minecraft:item.armor.equip_diamond"
+    }
+  }
+}

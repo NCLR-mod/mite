@@ -1,0 +1,12 @@
+{
+  "template": "minecraft:wolf",
+  "texture": "mite:entity/dire_wolf",
+  "attributes": {
+    "minecraft:max_health": 19,
+    "minecraft:movement_speed": 0.324,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 24,
+    "minecraft:armor": 2,
+    "minecraft:scale": 1.1
+  }
+}

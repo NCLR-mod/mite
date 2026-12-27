@@ -1,0 +1,74 @@
+{
+  "description": {
+    "translate": "enchantment.mite.disarming"
+  },
+  "supported_items": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:copper_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "mite:adamantium_dagger",
+    "mite:adamantium_sword",
+    "mite:ancient_metal_dagger",
+    "mite:ancient_metal_sword",
+    "mite:copper_dagger",
+    "mite:copper_sword",
+    "mite:iron_dagger",
+    "mite:iron_sword",
+    "mite:mithril_dagger",
+    "mite:mithril_sword",
+    "mite:silver_sword",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword"
+  ],
+  "primary_items": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:copper_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "mite:adamantium_dagger",
+    "mite:adamantium_sword",
+    "mite:ancient_metal_dagger",
+    "mite:ancient_metal_sword",
+    "mite:copper_dagger",
+    "mite:copper_sword",
+    "mite:iron_dagger",
+    "mite:iron_sword",
+    "mite:mithril_dagger",
+    "mite:mithril_sword",
+    "mite:silver_sword",
+    "mite:vibranium_dagger",
+    "mite:vibranium_sword"
+  ],
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "mite:disarming_hit"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/earth_elemental_netherrack_magma",
+  "attributes": {
+    "minecraft:max_health": 36,
+    "minecraft:movement_speed": 0.216,
+    "minecraft:attack_damage": 12,
+    "minecraft:follow_range": 20,
+    "minecraft:armor": 8
+  },
+  "model": "mite:elemental#main",
+  "sounds": {
+    "ambient": "none",
+    "step": "none",
+    "hurt": "minecraft:entity.iron_golem.hurt",
+    "death": "minecraft:entity.iron_golem.death"
+  },
+  "animation": {
+    "parts": [
+      {
+        "name": "left_arm",
+        "base": -1.57,
+        "swing": 1.2
+      },
+      {
+        "name": "right_arm",
+        "base": -1.57,
+        "swing": 1.2
+      }
+    ]
+  },
+  "fire_immune": true
+}

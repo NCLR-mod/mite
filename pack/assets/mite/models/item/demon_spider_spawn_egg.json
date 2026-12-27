@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mite:item/demon_spider_spawn_egg"
+  }
+}

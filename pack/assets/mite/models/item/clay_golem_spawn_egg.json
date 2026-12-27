@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mite:item/clay_golem_spawn_egg"
+  }
+}

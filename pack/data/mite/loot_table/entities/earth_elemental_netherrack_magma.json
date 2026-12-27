@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherrack"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mite:entities/earth_elemental_netherrack_magma"
+}

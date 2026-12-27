@@ -1,0 +1,64 @@
+{
+  "description": {
+    "translate": "enchantment.mite.tree_felling"
+  },
+  "supported_items": [
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+    "mite:adamantium_axe",
+    "mite:adamantium_battle_axe",
+    "mite:ancient_metal_axe",
+    "mite:ancient_metal_battle_axe",
+    "mite:copper_axe",
+    "mite:copper_battle_axe",
+    "mite:iron_axe",
+    "mite:iron_battle_axe",
+    "mite:mithril_axe",
+    "mite:mithril_battle_axe",
+    "mite:obsidian_axe",
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe"
+  ],
+  "primary_items": [
+    "minecraft:wooden_axe",
+    "minecraft:stone_axe",
+    "minecraft:copper_axe",
+    "minecraft:iron_axe",
+    "minecraft:golden_axe",
+    "minecraft:diamond_axe",
+    "minecraft:netherite_axe",
+    "mite:adamantium_axe",
+    "mite:adamantium_battle_axe",
+    "mite:ancient_metal_axe",
+    "mite:ancient_metal_battle_axe",
+    "mite:copper_axe",
+    "mite:copper_battle_axe",
+    "mite:iron_axe",
+    "mite:iron_battle_axe",
+    "mite:mithril_axe",
+    "mite:mithril_battle_axe",
+    "mite:obsidian_axe",
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe"
+  ],
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

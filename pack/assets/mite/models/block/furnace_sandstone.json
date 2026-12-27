@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mite:block/furnace_sandstone_top",
+    "side": "mite:block/furnace_sandstone_side",
+    "front": "mite:block/furnace_sandstone_front_off"
+  }
+}

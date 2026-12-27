@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "mite:furnace_sandstone",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "M M",
+    "MMM"
+  ],
+  "key": {
+    "M": "minecraft:sandstone"
+  }
+}

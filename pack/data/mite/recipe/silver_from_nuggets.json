@@ -1,0 +1,18 @@
+{
+  "result": {
+    "id": "mite:silver_ingot",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget",
+    "mite:silver_nugget"
+  ]
+}

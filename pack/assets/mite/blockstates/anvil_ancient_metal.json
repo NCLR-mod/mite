@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mite:block/anvil_ancient_metal",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "mite:block/anvil_ancient_metal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mite:block/anvil_ancient_metal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mite:block/anvil_ancient_metal",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": {
+    "translate": "enchantment.mite.stun"
+  },
+  "supported_items": [
+    "mite:adamantium_war_hammer",
+    "mite:ancient_metal_war_hammer",
+    "mite:copper_war_hammer",
+    "mite:iron_war_hammer",
+    "mite:mithril_war_hammer",
+    "mite:vibranium_war_hammer"
+  ],
+  "primary_items": [
+    "mite:adamantium_war_hammer",
+    "mite:ancient_metal_war_hammer",
+    "mite:copper_war_hammer",
+    "mite:iron_war_hammer",
+    "mite:mithril_war_hammer",
+    "mite:vibranium_war_hammer"
+  ],
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 6,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 56,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "mite:stun_hit"
+        }
+      }
+    ]
+  }
+}

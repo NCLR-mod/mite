@@ -1,0 +1,171 @@
+{
+  "noise": {
+    "min_y": -64,
+    "height": 384
+  },
+  "default_block": "minecraft:stone",
+  "default_fluid": "minecraft:air",
+  "noise_router": {
+    "temperature": 0,
+    "vegetation": 0,
+    "continents": 0,
+    "erosion": 0,
+    "depth": 0,
+    "ridges": 0,
+    "chunk_surface_level": 314,
+    "final_density": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:interpolated",
+        "cell_size_xz": 8,
+        "cell_size_y": 16,
+        "input": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "minecraft:noise",
+              "noise": "mite:underworld_chambers",
+              "xz_scale": 2.6,
+              "y_scale": 2.5
+            },
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:min",
+                "left": {
+                  "type": "minecraft:min",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "minecraft:abs",
+                        "input": {
+                          "type": "minecraft:noise",
+                          "noise": "mite:underworld_tunnels_a",
+                          "xz_scale": 1.35,
+                          "y_scale": 1.4
+                        }
+                      },
+                      "right": {
+                        "type": "minecraft:constant",
+                        "value": -0.0015
+                      }
+                    },
+                    "right": {
+                      "type": "minecraft:constant",
+                      "value": 2500.0
+                    }
+                  },
+                  "right": {
+                    "type": "minecraft:constant",
+                    "value": 0.0
+                  }
+                },
+                "right": {
+                  "type": "minecraft:min",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "minecraft:abs",
+                        "input": {
+                          "type": "minecraft:noise",
+                          "noise": "mite:underworld_tunnels_b",
+                          "xz_scale": 1.35,
+                          "y_scale": 1.4
+                        }
+                      },
+                      "right": {
+                        "type": "minecraft:constant",
+                        "value": -0.0015
+                      }
+                    },
+                    "right": {
+                      "type": "minecraft:constant",
+                      "value": 2500.0
+                    }
+                  },
+                  "right": {
+                    "type": "minecraft:constant",
+                    "value": 0.0
+                  }
+                }
+              },
+              "right": {
+                "type": "minecraft:min",
+                "left": {
+                  "type": "minecraft:gradient",
+                  "axis": "y",
+                  "from_coordinate": -32,
+                  "to_coordinate": -12,
+                  "from_value": 0.0,
+                  "to_value": 1.0
+                },
+                "right": {
+                  "type": "minecraft:gradient",
+                  "axis": "y",
+                  "from_coordinate": 270,
+                  "to_coordinate": 288,
+                  "from_value": 1.0,
+                  "to_value": 0.0
+                }
+              }
+            }
+          },
+          "right": {
+            "type": "minecraft:min",
+            "left": {
+              "type": "minecraft:max",
+              "left": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": -64,
+                "to_coordinate": -52,
+                "from_value": 1.4,
+                "to_value": 0.07
+              },
+              "right": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": -20,
+                "to_coordinate": -4,
+                "from_value": 0.07,
+                "to_value": 1.4
+              }
+            },
+            "right": {
+              "type": "minecraft:max",
+              "left": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": -8,
+                "to_coordinate": 20,
+                "from_value": 1.4,
+                "to_value": 0.07
+              },
+              "right": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": 278,
+                "to_coordinate": 314,
+                "from_value": 0.07,
+                "to_value": 1.4
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "type": "minecraft:beardifier"
+      }
+    }
+  },
+  "material_rule": "mite:underworld_stone",
+  "spawn_target": [],
+  "sea_level": -64,
+  "disable_mob_generation": false,
+  "legacy_random_source": false
+}

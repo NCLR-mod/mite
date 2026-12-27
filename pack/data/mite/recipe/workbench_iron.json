@@ -1,0 +1,17 @@
+{
+  "result": {
+    "id": "mite:workbench_iron",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AB",
+    "CD"
+  ],
+  "key": {
+    "A": "minecraft:string",
+    "B": "minecraft:stick",
+    "C": "minecraft:iron_ingot",
+    "D": "mite:workbench_gold"
+  }
+}

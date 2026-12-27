@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:iron_helmet",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:enchantable": {
+      "value": 15
+    }
+  }
+}

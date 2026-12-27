@@ -1,0 +1,44 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/fire_elemental",
+  "attributes": {
+    "minecraft:max_health": 24,
+    "minecraft:movement_speed": 0.27,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 2
+  },
+  "model": "mite:r196_fire_elemental#main",
+  "sounds": {
+    "ambient": "minecraft:entity.blaze.ambient",
+    "step": "none",
+    "hurt": "minecraft:entity.blaze.hurt",
+    "death": "minecraft:entity.blaze.death"
+  },
+  "animation": {
+    "parts": [
+      {
+        "name": "flame_0",
+        "axis": "y",
+        "frequency": 0.23,
+        "amplitude": 0.18,
+        "phase": 0.0
+      },
+      {
+        "name": "flame_1",
+        "axis": "y",
+        "frequency": 0.23,
+        "amplitude": 0.18,
+        "phase": 1.7
+      },
+      {
+        "name": "flame_2",
+        "axis": "y",
+        "frequency": 0.23,
+        "amplitude": 0.18,
+        "phase": 3.4
+      }
+    ]
+  },
+  "fire_immune": true
+}

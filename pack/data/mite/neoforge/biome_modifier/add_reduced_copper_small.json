@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "mite:reduced_copper_small",
+  "step": "underground_ores"
+}

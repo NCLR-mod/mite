@@ -1,0 +1,17 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/zombie_pigman_lord",
+  "attributes": {
+    "minecraft:max_health": 50,
+    "minecraft:movement_speed": 0.3024,
+    "minecraft:attack_damage": 12,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 6
+  },
+  "fire_immune": true,
+  "sounds": {
+    "hurt": "minecraft:entity.zombified_piglin.hurt",
+    "death": "minecraft:entity.zombified_piglin.death",
+    "ambient": "minecraft:entity.zombified_piglin.ambient"
+  }
+}

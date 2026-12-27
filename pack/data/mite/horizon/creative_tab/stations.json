@@ -1,0 +1,23 @@
+{
+  "title": "itemGroup.mite.stations",
+  "icon": "mite:workbench_flint",
+  "items": [
+    "mite:workbench_flint",
+    "mite:workbench_copper",
+    "mite:workbench_silver",
+    "mite:workbench_gold",
+    "mite:workbench_iron",
+    "mite:workbench_ancient_metal",
+    "mite:workbench_mithril",
+    "mite:workbench_adamantium",
+    "mite:timed_workbench",
+    "mite:furnace_clay",
+    "mite:furnace_hardened_clay",
+    "mite:furnace_sandstone",
+    "mite:furnace_cobblestone",
+    "mite:furnace_obsidian",
+    "mite:furnace_netherrack",
+    "mite:furnace_vibranium",
+    "mite:disassembly_table"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "mite:workbench_flint",
+    "mite:workbench_copper",
+    "mite:workbench_silver",
+    "mite:workbench_gold",
+    "mite:workbench_iron",
+    "mite:workbench_ancient_metal",
+    "mite:workbench_mithril",
+    "mite:workbench_adamantium",
+    "mite:timed_workbench"
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "effects": {
+    "water_color": 3625608
+  },
+  "attributes": {
+    "minecraft:visual/fog_color": "#242436",
+    "minecraft:gameplay/natural_mob_spawns": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "minecraft:zombie",
+            "weight": 100,
+            "count": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            }
+          },
+          {
+            "type": "minecraft:skeleton",
+            "weight": 62,
+            "count": 2
+          },
+          {
+            "type": "mite:longdead",
+            "weight": 37,
+            "count": 1
+          },
+          {
+            "type": "mite:longdead_guardian",
+            "weight": 9,
+            "count": 1
+          },
+          {
+            "type": "mite:ancient_bone_lord",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:shadow",
+            "weight": 12,
+            "count": 1
+          },
+          {
+            "type": "mite:demon_spider",
+            "weight": 14,
+            "count": 1
+          },
+          {
+            "type": "mite:infernal_creeper",
+            "weight": 8,
+            "count": 1
+          },
+          {
+            "type": "mite:revenant",
+            "weight": 12,
+            "count": 1
+          },
+          {
+            "type": "mite:wight",
+            "weight": 6,
+            "count": 1
+          },
+          {
+            "type": "mite:invisible_stalker",
+            "weight": 5,
+            "count": 1
+          },
+          {
+            "type": "mite:fire_elemental",
+            "weight": 5,
+            "count": 1
+          },
+          {
+            "type": "mite:earth_elemental",
+            "weight": 7,
+            "count": 1
+          },
+          {
+            "type": "mite:earth_elemental_obsidian",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:earth_elemental_stone_magma",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:earth_elemental_obsidian_magma",
+            "weight": 2,
+            "count": 1
+          },
+          {
+            "type": "mite:earth_elemental_wood",
+            "weight": 3,
+            "count": 1
+          },
+          {
+            "type": "mite:clay_golem",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:clay_golem_hardened",
+            "weight": 2,
+            "count": 1
+          },
+          {
+            "type": "mite:black_widow_spider",
+            "weight": 5,
+            "count": 1
+          },
+          {
+            "type": "mite:jelly",
+            "weight": 6,
+            "count": 1
+          },
+          {
+            "type": "mite:blob",
+            "weight": 5,
+            "count": 1
+          },
+          {
+            "type": "mite:ooze",
+            "weight": 5,
+            "count": 1
+          },
+          {
+            "type": "mite:pudding",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:vampire_bat",
+            "weight": 6,
+            "count": 1
+          },
+          {
+            "type": "mite:giant_vampire_bat",
+            "weight": 3,
+            "count": 1
+          },
+          {
+            "type": "mite:nightwing",
+            "weight": 4,
+            "count": 1
+          },
+          {
+            "type": "mite:copperspine",
+            "weight": 6,
+            "count": 1
+          },
+          {
+            "type": "mite:zombie_lord",
+            "weight": 2,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {}
+    }
+  },
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "mite:underworld_dungeon",
+      "mite:mid_underworld_dungeon",
+      "mite:upper_underworld_dungeon",
+      "mite:high_underworld_dungeon"
+    ],
+    [],
+    [],
+    [
+      "mite:silver_ore",
+      "mite:deepslate_silver_ore",
+      "mite:mithril_ore",
+      "mite:deepslate_mithril_ore",
+      "mite:adamantium_ore",
+      "mite:deepslate_adamantium_ore",
+      "mite:underworld_ore_coal",
+      "mite:underworld_ore_copper",
+      "mite:underworld_ore_iron",
+      "mite:underworld_ore_gold",
+      "mite:underworld_ore_redstone",
+      "mite:underworld_ore_lapis",
+      "mite:underworld_ore_diamond",
+      "mite:underworld_ore_emerald",
+      "mite:mantle"
+    ],
+    [],
+    [],
+    [
+      "mite:underworld_mycelium",
+      "mite:underworld_cobweb",
+      "mite:underworld_brown_mushroom",
+      "mite:underworld_red_mushroom"
+    ],
+    []
+  ]
+}

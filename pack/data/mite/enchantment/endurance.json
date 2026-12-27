@@ -1,0 +1,48 @@
+{
+  "description": {
+    "translate": "enchantment.mite.endurance"
+  },
+  "supported_items": [
+    "minecraft:leather_chestplate",
+    "minecraft:copper_chestplate",
+    "minecraft:chainmail_chestplate",
+    "minecraft:iron_chestplate",
+    "minecraft:golden_chestplate",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_chestplate",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "mite:vibranium_chestplate"
+  ],
+  "primary_items": [
+    "minecraft:leather_chestplate",
+    "minecraft:copper_chestplate",
+    "minecraft:chainmail_chestplate",
+    "minecraft:iron_chestplate",
+    "minecraft:golden_chestplate",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_chestplate",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "mite:vibranium_chestplate"
+  ],
+  "weight": 5,
+  "max_level": 4,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "chest"
+  ],
+  "effects": {}
+}

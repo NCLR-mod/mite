@@ -1,0 +1,7 @@
+{
+  "template": "minecraft:slime",
+  "texture": "mite:entity/pudding",
+  "attributes": {
+    "minecraft:armor": 1
+  }
+}

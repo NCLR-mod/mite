@@ -1,0 +1,17 @@
+{
+  "result": {
+    "id": "mite:workbench_adamantium",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AB",
+    "CD"
+  ],
+  "key": {
+    "A": "minecraft:string",
+    "B": "minecraft:stick",
+    "C": "mite:adamantium_ingot",
+    "D": "mite:workbench_mithril"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:chainmail_chestplate",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 128,
+    "minecraft:damage": 0,
+    "minecraft:equippable": {
+      "slot": "chest",
+      "asset_id": "mite:ancient_metal_chainmail",
+      "equip_sound": "minecraft:item.armor.equip_chainmail"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:ancient_metal_chainmail_chestplate_armor",
+        "amount": 2.0,
+        "operation": "add_value",
+        "slot": "chest"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 40
+    }
+  }
+}

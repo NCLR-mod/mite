@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "MOM",
+    "OOO"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "M": "minecraft:emerald",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "mite:emerald_enchanting_table",
+    "count": 1
+  }
+}

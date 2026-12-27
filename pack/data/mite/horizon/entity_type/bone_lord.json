@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:skeleton",
+  "texture": "mite:entity/bone_lord",
+  "attributes": {
+    "minecraft:max_health": 24,
+    "minecraft:movement_speed": 0.2808,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 3
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.wither_skeleton.hurt",
+    "death": "minecraft:entity.wither_skeleton.death",
+    "ambient": "minecraft:entity.wither_skeleton.ambient"
+  }
+}

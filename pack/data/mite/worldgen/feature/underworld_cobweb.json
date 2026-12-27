@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:replace_single_block",
+  "targets": [
+    {
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:air"
+      },
+      "state": "minecraft:cobweb"
+    },
+    {
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:cave_air"
+      },
+      "state": "minecraft:cobweb"
+    }
+  ]
+}

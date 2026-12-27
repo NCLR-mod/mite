@@ -1,0 +1,11 @@
+{
+  "result": {
+    "id": "minecraft:flint",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:flint_chip",
+    "mite:flint_chip"
+  ]
+}

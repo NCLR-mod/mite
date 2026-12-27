@@ -1,0 +1,54 @@
+{
+  "template": "minecraft:netherite_axe",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 819200,
+    "minecraft:enchantable": {
+      "value": 120
+    },
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": [
+            "minecraft:sandstone",
+            "minecraft:cut_sandstone",
+            "minecraft:chiseled_sandstone",
+            "minecraft:smooth_sandstone"
+          ],
+          "speed": 5.25,
+          "correct_for_drops": true
+        },
+        {
+          "blocks": "#minecraft:mineable/axe",
+          "speed": 10.5,
+          "correct_for_drops": true
+        }
+      ],
+      "default_mining_speed": 1,
+      "damage_per_block": 1
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "mite:battle_axe_attack_damage",
+        "amount": 13,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "mite:battle_axe_attack_speed",
+        "amount": -3.0,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:entity_interaction_range",
+        "id": "mite:battle_axe_entity_interaction_range",
+        "amount": 0.75,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

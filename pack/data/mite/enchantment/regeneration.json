@@ -1,0 +1,48 @@
+{
+  "description": {
+    "translate": "enchantment.mite.regeneration"
+  },
+  "supported_items": [
+    "minecraft:leather_chestplate",
+    "minecraft:copper_chestplate",
+    "minecraft:chainmail_chestplate",
+    "minecraft:iron_chestplate",
+    "minecraft:golden_chestplate",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_chestplate",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "mite:vibranium_chestplate"
+  ],
+  "primary_items": [
+    "minecraft:leather_chestplate",
+    "minecraft:copper_chestplate",
+    "minecraft:chainmail_chestplate",
+    "minecraft:iron_chestplate",
+    "minecraft:golden_chestplate",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_chestplate",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "mite:vibranium_chestplate"
+  ],
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": {
+    "base": 11,
+    "per_level_above_first": 20
+  },
+  "max_cost": {
+    "base": 61,
+    "per_level_above_first": 20
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "chest"
+  ],
+  "effects": {}
+}

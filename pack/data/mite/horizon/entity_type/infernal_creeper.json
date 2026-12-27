@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:creeper",
+  "texture": "mite:entity/infernal_creeper",
+  "attributes": {
+    "minecraft:max_health": 22,
+    "minecraft:movement_speed": 0.27,
+    "minecraft:follow_range": 64,
+    "minecraft:armor": 2
+  }
+}

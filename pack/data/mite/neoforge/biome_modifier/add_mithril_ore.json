@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "mite:mithril_ore",
+    "mite:deepslate_mithril_ore"
+  ],
+  "step": "underground_ores"
+}

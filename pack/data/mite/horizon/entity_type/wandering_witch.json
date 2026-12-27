@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:witch",
+  "texture": "mite:entity/wandering_witch",
+  "attributes": {
+    "minecraft:max_health": 80,
+    "minecraft:movement_speed": 0.3024,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 3
+  }
+}

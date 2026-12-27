@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/wight",
+  "attributes": {
+    "minecraft:max_health": 48,
+    "minecraft:movement_speed": 0.27,
+    "minecraft:attack_damage": 5,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 2
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.drowned.hurt",
+    "death": "minecraft:entity.drowned.death",
+    "ambient": "minecraft:entity.drowned.ambient"
+  }
+}

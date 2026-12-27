@@ -1,0 +1,56 @@
+{
+  "description": {
+    "translate": "enchantment.mite.vibranium_thorns"
+  },
+  "supported_items": [
+    "mite:vibranium_chestplate"
+  ],
+  "primary_items": [
+    "mite:vibranium_chestplate"
+  ],
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": {
+    "base": 6,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 56,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "chest"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "victim",
+        "affected": "attacker",
+        "requirements": {
+          "condition": "minecraft:random_chance",
+          "chance": {
+            "type": "minecraft:linear",
+            "base": 0.15,
+            "per_level_above_first": 0.15
+          }
+        },
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:damage_entity",
+              "damage_type": "minecraft:thorns",
+              "min_damage": 1,
+              "max_damage": 4
+            },
+            {
+              "type": "minecraft:change_item_damage",
+              "amount": 2
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

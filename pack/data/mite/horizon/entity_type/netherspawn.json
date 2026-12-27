@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:silverfish",
+  "texture": "mite:entity/netherspawn",
+  "attributes": {
+    "minecraft:max_health": 12,
+    "minecraft:movement_speed": 0.27,
+    "minecraft:armor": 1
+  },
+  "fire_immune": true
+}

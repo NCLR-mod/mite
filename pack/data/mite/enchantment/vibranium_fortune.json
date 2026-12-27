@@ -1,0 +1,34 @@
+{
+  "description": {
+    "translate": "enchantment.mite.vibranium_fortune"
+  },
+  "supported_items": [
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe",
+    "mite:vibranium_pickaxe",
+    "mite:vibranium_shovel",
+    "mite:vibranium_war_hammer"
+  ],
+  "primary_items": [
+    "mite:vibranium_axe",
+    "mite:vibranium_battle_axe",
+    "mite:vibranium_pickaxe",
+    "mite:vibranium_shovel",
+    "mite:vibranium_war_hammer"
+  ],
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

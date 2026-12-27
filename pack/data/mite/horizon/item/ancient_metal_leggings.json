@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:iron_leggings",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 224,
+    "minecraft:damage": 0,
+    "minecraft:equippable": {
+      "slot": "legs",
+      "asset_id": "mite:ancient_metal",
+      "equip_sound": "minecraft:item.armor.equip_iron"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:ancient_metal_leggings_armor",
+        "amount": 2.3333333333333335,
+        "operation": "add_value",
+        "slot": "legs"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 40
+    }
+  }
+}

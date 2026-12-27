@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:iron_chestplate",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:max_damage": 64,
+    "minecraft:damage": 0,
+    "minecraft:equippable": {
+      "slot": "chest",
+      "asset_id": "mite:copper_plate",
+      "equip_sound": "minecraft:item.armor.equip_iron"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:copper_chestplate_armor",
+        "amount": 2.0,
+        "operation": "add_value",
+        "slot": "chest"
+      }
+    ]
+  }
+}

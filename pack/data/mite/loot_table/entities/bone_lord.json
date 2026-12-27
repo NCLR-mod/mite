@@ -1,0 +1,477 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 11
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:killed_by_player"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 1,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              0,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 13
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:killed_by_player"
+          }
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 1,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              0,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              1,
+              0,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 17
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:killed_by_player"
+          }
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              1,
+              0,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              1,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 41
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 13
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 7,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:killed_by_player"
+          }
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              1,
+              0
+            ],
+            "fallback": 0
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:killed_by_player"
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              0,
+              1
+            ],
+            "fallback": 1
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 237
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 77
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 47,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 27,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mite:rusted_iron_arrow",
+          "weight": 12,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "condition": [
+        {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:killed_by_player"
+          }
+        },
+        {
+          "type": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0,
+          "enchanted_chance": {
+            "type": "minecraft:lookup",
+            "values": [
+              0,
+              0,
+              1
+            ],
+            "fallback": 1
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mite:entities/bone_lord"
+}

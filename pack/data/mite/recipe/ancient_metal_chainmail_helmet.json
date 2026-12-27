@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "mite:ancient_metal_chainmail_helmet",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "key": {
+    "I": "mite:ancient_metal_chain"
+  }
+}

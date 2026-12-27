@@ -1,0 +1,37 @@
+{
+  "template": "minecraft:iron_axe",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:enchantable": {
+      "value": 15
+    },
+    "minecraft:tool": {
+      "default_mining_speed": 1,
+      "damage_per_block": 1,
+      "rules": [
+        {
+          "blocks": "#minecraft:mineable/axe",
+          "speed": 8.0,
+          "correct_for_drops": true
+        }
+      ]
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "mite:obsidian_hatchet_attack_damage",
+        "amount": 5.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "mite:obsidian_hatchet_attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ],
+    "minecraft:max_damage": 4800
+  }
+}

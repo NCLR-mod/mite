@@ -1,0 +1,17 @@
+{
+  "template": "minecraft:zombie",
+  "texture": "mite:entity/zombie_lord",
+  "attributes": {
+    "minecraft:max_health": 50,
+    "minecraft:movement_speed": 0.3024,
+    "minecraft:attack_damage": 12,
+    "minecraft:follow_range": 40,
+    "minecraft:armor": 7
+  },
+  "fire_immune": true,
+  "sounds": {
+    "hurt": "minecraft:entity.zombie.hurt",
+    "death": "minecraft:entity.zombie.death",
+    "ambient": "minecraft:entity.zombie.ambient"
+  }
+}

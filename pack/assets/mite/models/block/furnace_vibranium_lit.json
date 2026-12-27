@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mite:block/furnace_vibranium_top",
+    "front": "mite:block/furnace_vibranium_front_on",
+    "side": "mite:block/furnace_vibranium_side"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "filters": [
+    {
+      "output": "minecraft:wooden_axe",
+      "remove": true
+    },
+    {
+      "output": "minecraft:wooden_pickaxe",
+      "remove": true
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "description": {
+    "translate": "enchantment.mite.armor_unbreaking"
+  },
+  "supported_items": [
+    "minecraft:copper_chestplate",
+    "minecraft:iron_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "minecraft:copper_leggings",
+    "minecraft:iron_leggings",
+    "mite:ancient_metal_leggings",
+    "mite:copper_leggings",
+    "mite:iron_leggings",
+    "minecraft:copper_boots",
+    "minecraft:iron_boots",
+    "mite:ancient_metal_boots",
+    "mite:copper_boots",
+    "mite:iron_boots",
+    "minecraft:copper_helmet",
+    "minecraft:iron_helmet",
+    "mite:ancient_metal_helmet",
+    "mite:copper_helmet",
+    "mite:iron_helmet"
+  ],
+  "primary_items": [
+    "minecraft:copper_chestplate",
+    "minecraft:iron_chestplate",
+    "mite:ancient_metal_chestplate",
+    "mite:copper_chestplate",
+    "mite:iron_chestplate",
+    "minecraft:copper_leggings",
+    "minecraft:iron_leggings",
+    "mite:ancient_metal_leggings",
+    "mite:copper_leggings",
+    "mite:iron_leggings",
+    "minecraft:copper_boots",
+    "minecraft:iron_boots",
+    "mite:ancient_metal_boots",
+    "mite:copper_boots",
+    "mite:iron_boots",
+    "minecraft:copper_helmet",
+    "minecraft:iron_helmet",
+    "mite:ancient_metal_helmet",
+    "mite:copper_helmet",
+    "mite:iron_helmet"
+  ],
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "armor"
+  ],
+  "effects": {
+    "minecraft:item_damage": [
+      {
+        "effect": {
+          "type": "minecraft:remove_binomial",
+          "chance": {
+            "type": "minecraft:fraction",
+            "numerator": {
+              "type": "minecraft:linear",
+              "base": 1,
+              "per_level_above_first": 1
+            },
+            "denominator": {
+              "type": "minecraft:linear",
+              "base": 2,
+              "per_level_above_first": 1
+            }
+          }
+        }
+      }
+    ]
+  }
+}

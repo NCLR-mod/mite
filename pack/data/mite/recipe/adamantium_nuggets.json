@@ -1,0 +1,10 @@
+{
+  "result": {
+    "id": "mite:adamantium_nugget",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:adamantium_ingot"
+  ]
+}

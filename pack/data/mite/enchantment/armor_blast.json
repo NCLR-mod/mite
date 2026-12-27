@@ -1,0 +1,64 @@
+{
+  "description": {
+    "translate": "enchantment.mite.armor_blast"
+  },
+  "supported_items": [
+    "mite:ancient_metal_boots",
+    "mite:ancient_metal_chainmail_boots",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chainmail_helmet",
+    "mite:ancient_metal_chainmail_leggings",
+    "mite:ancient_metal_chestplate",
+    "mite:ancient_metal_helmet",
+    "mite:ancient_metal_leggings",
+    "mite:copper_boots",
+    "mite:copper_chestplate",
+    "mite:copper_helmet",
+    "mite:copper_leggings",
+    "mite:iron_boots",
+    "mite:iron_chestplate",
+    "mite:iron_helmet",
+    "mite:iron_leggings",
+    "mite:vibranium_boots",
+    "mite:vibranium_chestplate",
+    "mite:vibranium_helmet",
+    "mite:vibranium_leggings"
+  ],
+  "primary_items": [
+    "mite:ancient_metal_boots",
+    "mite:ancient_metal_chainmail_boots",
+    "mite:ancient_metal_chainmail_chestplate",
+    "mite:ancient_metal_chainmail_helmet",
+    "mite:ancient_metal_chainmail_leggings",
+    "mite:ancient_metal_chestplate",
+    "mite:ancient_metal_helmet",
+    "mite:ancient_metal_leggings",
+    "mite:copper_boots",
+    "mite:copper_chestplate",
+    "mite:copper_helmet",
+    "mite:copper_leggings",
+    "mite:iron_boots",
+    "mite:iron_chestplate",
+    "mite:iron_helmet",
+    "mite:iron_leggings",
+    "mite:vibranium_boots",
+    "mite:vibranium_chestplate",
+    "mite:vibranium_helmet",
+    "mite:vibranium_leggings"
+  ],
+  "weight": 1,
+  "max_level": 18,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 1
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 1
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "armor"
+  ],
+  "effects": {}
+}

@@ -1,0 +1,50 @@
+{
+  "template": "minecraft:bat",
+  "texture": "mite:entity/giant_vampire_bat",
+  "attributes": {
+    "minecraft:max_health": 14,
+    "minecraft:armor": 1,
+    "minecraft:scale": 1.75
+  },
+  "model": "mite:r196_bat#main",
+  "animation": {
+    "parts": [
+      {
+        "name": "r196_body",
+        "axis": "x",
+        "base": 0.7853982,
+        "frequency": 0.1,
+        "amplitude": 0.15,
+        "phase": 1.5707963
+      },
+      {
+        "name": "r196_right_wing",
+        "axis": "y",
+        "frequency": 1.3,
+        "amplitude": 0.7853982,
+        "phase": 1.5707963
+      },
+      {
+        "name": "r196_right_tip",
+        "axis": "y",
+        "frequency": 1.3,
+        "amplitude": 0.3926991,
+        "phase": 1.5707963
+      },
+      {
+        "name": "r196_left_wing",
+        "axis": "y",
+        "frequency": 1.3,
+        "amplitude": 0.7853982,
+        "phase": -1.5707963
+      },
+      {
+        "name": "r196_left_tip",
+        "axis": "y",
+        "frequency": 1.3,
+        "amplitude": 0.3926991,
+        "phase": -1.5707963
+      }
+    ]
+  }
+}

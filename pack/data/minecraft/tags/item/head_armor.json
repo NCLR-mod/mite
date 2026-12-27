@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mite:rusted_iron_helmet",
+    "mite:ancient_metal_chainmail_helmet",
+    "mite:ancient_metal_helmet"
+  ]
+}

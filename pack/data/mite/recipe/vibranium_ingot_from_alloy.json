@@ -1,0 +1,17 @@
+{
+  "result": {
+    "id": "mite:vibranium",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NIN",
+    "IDI",
+    "NIN"
+  ],
+  "key": {
+    "N": "mite:mithril_nugget",
+    "I": "mite:adamantium_ingot",
+    "D": "minecraft:diamond"
+  }
+}

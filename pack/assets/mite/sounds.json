@@ -1,0 +1,43 @@
+{
+  "mob.hellhound.ambient": {
+    "sounds": [
+      "mite:mob/hellhound/say1",
+      "mite:mob/hellhound/say2",
+      "mite:mob/hellhound/say3"
+    ]
+  },
+  "mob.hellhound.hurt": {
+    "sounds": [
+      "mite:mob/hellhound/hurt1",
+      "mite:mob/hellhound/hurt2"
+    ]
+  },
+  "mob.hellhound.death": {
+    "sounds": [
+      "mite:mob/hellhound/death"
+    ]
+  },
+  "mob.hellhound.breath": {
+    "sounds": [
+      "mite:mob/hellhound/breath"
+    ]
+  },
+  "mob.invisiblestalker.ambient": {
+    "sounds": [
+      "mite:mob/invisiblestalker/say1",
+      "mite:mob/invisiblestalker/say2",
+      "mite:mob/invisiblestalker/say3"
+    ]
+  },
+  "mob.invisiblestalker.hurt": {
+    "sounds": [
+      "mite:mob/invisiblestalker/hurt1",
+      "mite:mob/invisiblestalker/hurt2"
+    ]
+  },
+  "mob.invisiblestalker.death": {
+    "sounds": [
+      "mite:mob/invisiblestalker/death"
+    ]
+  }
+}

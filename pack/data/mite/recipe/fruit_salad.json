@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "mite:fruit_salad",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mite:orange",
+    "mite:pear",
+    "mite:peach",
+    "mite:wild_grapes"
+  ]
+}
