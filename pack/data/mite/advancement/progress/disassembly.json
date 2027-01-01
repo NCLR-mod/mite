@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/iron_pickaxe",
+  "display": {
+    "icon": {
+      "id": "mite:disassembly_table"
+    },
+    "title": {
+      "text": "物尽其用"
+    },
+    "description": {
+      "text": "获得拆解台。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:disassembly_table"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

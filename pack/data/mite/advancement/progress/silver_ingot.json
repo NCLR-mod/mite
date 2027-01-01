@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/copper_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:silver_ingot"
+    },
+    "title": {
+      "text": "银光微现"
+    },
+    "description": {
+      "text": "获得银锭。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:silver_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

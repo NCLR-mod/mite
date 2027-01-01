@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/flint_workbench",
+  "display": {
+    "icon": {
+      "id": "mite:furnace_clay"
+    },
+    "title": {
+      "text": "点起炉火"
+    },
+    "description": {
+      "text": "获得黏土熔炉。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:furnace_clay"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/copper_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:copper_pickaxe"
+    },
+    "title": {
+      "text": "深入矿脉"
+    },
+    "description": {
+      "text": "获得铜镐。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:copper_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/vibranium_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:timed_workbench"
+    },
+    "title": {
+      "text": "最高工坊"
+    },
+    "description": {
+      "text": "获得振金工作台。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:timed_workbench"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

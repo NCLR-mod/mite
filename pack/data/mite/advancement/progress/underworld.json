@@ -1,0 +1,31 @@
+{
+  "parent": "mite:progress/iron_pickaxe",
+  "display": {
+    "icon": {
+      "id": "minecraft:bedrock"
+    },
+    "title": {
+      "text": "深层探险"
+    },
+    "description": {
+      "text": "进入贝爷地下世界。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mite:underworld"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "visit"
+    ]
+  ]
+}

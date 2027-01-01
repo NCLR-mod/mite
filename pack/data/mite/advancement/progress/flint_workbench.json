@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/flint_hatchet",
+  "display": {
+    "icon": {
+      "id": "mite:workbench_flint"
+    },
+    "title": {
+      "text": "初级工坊"
+    },
+    "description": {
+      "text": "获得燧石工作台。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:workbench_flint"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

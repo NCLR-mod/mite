@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/fruit_salad",
+  "display": {
+    "icon": {
+      "id": "mite:meat_skewer"
+    },
+    "title": {
+      "text": "野外大餐"
+    },
+    "description": {
+      "text": "获得肉串。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:meat_skewer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

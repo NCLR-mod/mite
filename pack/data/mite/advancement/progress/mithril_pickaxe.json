@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/mithril_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:mithril_pickaxe"
+    },
+    "title": {
+      "text": "破岩利器"
+    },
+    "description": {
+      "text": "获得秘银镐。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:mithril_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/adamantium_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:adamantium_pickaxe"
+    },
+    "title": {
+      "text": "坚不可摧"
+    },
+    "description": {
+      "text": "获得艾德曼镐。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:adamantium_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

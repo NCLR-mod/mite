@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/adamantium_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:vibranium"
+    },
+    "title": {
+      "text": "振金时代"
+    },
+    "description": {
+      "text": "获得振金锭。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:vibranium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

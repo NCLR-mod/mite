@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/flint_chip",
+  "display": {
+    "icon": {
+      "id": "mite:flint_hatchet"
+    },
+    "title": {
+      "text": "第一把工具"
+    },
+    "description": {
+      "text": "获得燧石手斧。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:flint_hatchet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/iron_pickaxe",
+  "display": {
+    "icon": {
+      "id": "mite:ancient_metal_ingot"
+    },
+    "title": {
+      "text": "古代遗产"
+    },
+    "description": {
+      "text": "获得远古金属锭。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:ancient_metal_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

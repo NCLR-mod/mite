@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/mithril_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:adamantium_ingot"
+    },
+    "title": {
+      "text": "深岩之金"
+    },
+    "description": {
+      "text": "获得艾德曼锭。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:adamantium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

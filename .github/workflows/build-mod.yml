@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: mite-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   NCLR_REV: bd2cab9c041d720eb1d43161cb64e33b31d02e52
@@ -43,6 +43,9 @@ jobs:
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-unknown-unknown
           rustup default "$RUST_TOOLCHAIN"
           rustc -Vv
+
+      - name: Validate MITE advancement definitions
+        run: python3 tools/check_progress.py
 
       - name: Test recipe placement matcher
         run: |

@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/root",
+  "display": {
+    "icon": {
+      "id": "mite:flint_chip"
+    },
+    "title": {
+      "text": "碎石起家"
+    },
+    "description": {
+      "text": "获得一片燧石碎片。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:flint_chip"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

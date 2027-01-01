@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/copper_pickaxe",
+  "display": {
+    "icon": {
+      "id": "mite:iron_pickaxe"
+    },
+    "title": {
+      "text": "钢铁之路"
+    },
+    "description": {
+      "text": "获得贝爷铁镐。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:iron_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

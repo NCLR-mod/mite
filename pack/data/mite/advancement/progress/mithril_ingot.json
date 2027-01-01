@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/ancient_metal",
+  "display": {
+    "icon": {
+      "id": "mite:mithril_ingot"
+    },
+    "title": {
+      "text": "秘银矿藏"
+    },
+    "description": {
+      "text": "获得秘银锭。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:mithril_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}

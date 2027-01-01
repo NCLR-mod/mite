@@ -1,0 +1,52 @@
+{
+  "parent": "mite:progress/iron_pickaxe",
+  "display": {
+    "icon": {
+      "id": "mite:iron_chestplate"
+    },
+    "title": {
+      "text": "整装待发"
+    },
+    "description": {
+      "text": "同时穿戴贝爷铁头盔、胸甲、护腿和靴子。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wear": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "mite:iron_helmet"
+                },
+                "chest": {
+                  "items": "mite:iron_chestplate"
+                },
+                "legs": {
+                  "items": "mite:iron_leggings"
+                },
+                "feet": {
+                  "items": "mite:iron_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wear"
+    ]
+  ]
+}

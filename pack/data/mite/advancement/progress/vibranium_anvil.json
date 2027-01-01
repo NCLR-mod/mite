@@ -1,0 +1,35 @@
+{
+  "parent": "mite:progress/vibranium_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:anvil_vibranium"
+    },
+    "title": {
+      "text": "终极锻造"
+    },
+    "description": {
+      "text": "获得振金铁砧。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mite:anvil_vibranium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ]
+}
