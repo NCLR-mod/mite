@@ -1,5 +1,5 @@
-//! 自定义生命/饱食 HUD：固定显示贝爷 3 格饱食（6 点），底层仍保留原版 20 点
-//! 饱食阈值以免疾跑/回血失效。生命上限扩到
+//! 自定义生命/饱食 HUD：饱食格数读取 NCLR 同步的真实 FoodRules，不自行伪造上限。
+//! 生命上限扩到
 //! 40 点（20 颗心）时同样由这里绘制多行心形、护甲、氧气与坐骑血条。
 use mod_api::*;
 use mod_api::client::hud_layout::{Blend,HeartKind};
@@ -124,9 +124,11 @@ fn layout(i:&HealthInputs,food_icons:i32,food_points:i32,w:i32,h:i32)->Vec<GuiDr
 }
 
 pub fn health_hud(h:&dyn ClientHost,e:&mut HealthHudEvent<'_>)->Option<Vec<GuiDraw>>{
-    let _=h;
-    // 用户决定恢复原版默认 10 格饱食/饱和度（20 点），不再按等级压缩格数。
-    let icons: i32=10;
-    let points=i32::from(e.inputs.food.clamp(0,20));
+    // HealthInputs 不含容量字段；读取服务端同步的原生规则，而非固定 10 格。
+    let cap=h.local_player().and_then(|p|p.food_rules(h))
+        .map_or(20,|r|r.max_level.clamp(1,20));
+    let icons=(cap+1)/2;
+    let points=i32::from(e.inputs.food).clamp(0,cap);
     Some(layout(e.inputs,icons,points,e.wi,e.hi))
 }
+

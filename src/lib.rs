@@ -203,7 +203,7 @@ impl Hooks for MitePort {
     fn render_level_stage(&self,h:&dyn ClientHost,e:&mut RenderLevelStageEvent<'_>){timed_events::moon_tint(h,e);}
     fn register_configs(&self,_:HostSide<'_>,e:&mut RegisterConfigsEvent<'_>){
         e.configs.push(Config::new("mite",ConfigKind::Server,
-            "underworld_random_teleport = false\nunderworld_random_teleport_seconds = 1800\nnetherrack_damage = true\nnative_food_rules = false\n"));
+            "underworld_random_teleport = false\nunderworld_random_teleport_seconds = 1800\nnetherrack_damage = true\n"));
     }
     fn config_loading(&self,_:HostSide<'_>,e:&mut ConfigLoadingEvent<'_>){self.events.config(e.config);}
     fn config_reloading(&self,_:HostSide<'_>,e:&mut ConfigReloadingEvent<'_>){self.events.config(e.config);}
@@ -267,3 +267,4 @@ impl Hooks for MitePort {
         extra_mobs::death(h,e);new_mobs::death(h,e);Flow::Continue
     }
 }
+

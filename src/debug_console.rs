@@ -150,8 +150,11 @@ fn heal(h:&mut dyn ServerHost,p:PlayerRef){
  if l.set_health(h,max){say(h,p,format!("生命已回满（{max}）"));}
 }
 fn fill_food(h:&mut dyn ServerHost,p:PlayerRef){
- let ok=p.set_food_level(h,20)&&p.set_saturation(h,20.0);
- if ok{say(h,p,"饱食度与饱和度已回满");}else{say(h,p,"设置饱食度失败");}
+ let cap=if matches!(p.game_mode(h),Some(GameMode::Survival|GameMode::Adventure)){
+  crate::world_rules::cap(h,p).unwrap_or(6)
+ }else{20};
+ let ok=p.set_food_level(h,cap)&&p.set_saturation(h,cap as f32);
+ if ok{say(h,p,format!("饱食度与饱和度已回满（{cap} 点）"));}else{say(h,p,"设置饱食度失败");}
 }
 fn give(h:&mut dyn ServerHost,p:PlayerRef,id:&str,n:u32){
  let key=Identifier::parse(id).ok().and_then(|i|h.item_key(&i));
@@ -262,3 +265,4 @@ pub fn dragon_drops(h:&mut dyn ServerHost,e:&mut LivingDropsEvent<'_>){
  let Some(stack)=ItemStack::new(key,1)else{return};
  e.drops.push(ItemDrop::new(stack,pos,[0.0,0.25,0.0],0).with_age(ItemDrop::UNLIMITED_LIFETIME));
 }
+

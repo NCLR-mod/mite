@@ -11,27 +11,15 @@ pub fn register(r:&mut dyn Registrar){
     d.can_start_raid=false;
     r.register_dimension("underworld",d);
 }
-/// player_food_rules / player_set_food_rules 是 2026-12-16（NCLR commit e1a5ec6）
-/// 才追加的新主机调用。尚不含该提交的 NCLR 构建（包括不少 26.3 安装包）一旦被调用
-/// 就会 wasm trap 并停用整组模组，导致生命/饱食上限/饱和度封顶/挖掘速度全部失效。
-/// 因此默认关闭，只有确认主机已带该接口后在 mite-server.toml 设
-/// native_food_rules = true 才启用；其余情况走旧的增量缩放路径。
-static NATIVE:AtomicBool=AtomicBool::new(false);
-pub fn set_native(on:bool){NATIVE.store(on,Ordering::Relaxed);}
-pub fn native_enabled()->bool{NATIVE.load(Ordering::Relaxed)}
-/// 原生 FoodRules 模式（需新主机）：开局 3 格（6 点），每 5 级增加 1 格，
-/// 最高 10 格（20 点）。引擎的 FoodRules::max_level 上限就是 20，
-/// horizon-world/src/food.rs 的 MAX_FOOD=20 也把全部逻辑封死在 10 格。
-pub fn cap_for_level(_level:i32)->i32{20}
+/// NCLR 2.5.2 原生 FoodRules：0 级 3 格，每 5 级增加 1 格，35 级封顶。
+/// 负经验等级仍保留 3 格；不得把生命上限 40 点套到食物上限。
+pub fn cap_for_level(level:i32)->i32{6+2*(level.max(0)/5).min(7)}
 pub fn rules_for(cap:i32)->FoodRules{
     let cap=cap.clamp(6,20);
     FoodRules{
         max_level:cap,
-        // 原版 20 点中 >6 可疾跑，换算成食物容量的 30%，否则容量只有 6 点时永远无法疾跑。
         sprint_threshold:cap as f32*0.30,
-        // 原版满 20 点且带饱和度时快速回血：换算成满格。
         saturated_regen_min_food:cap,
-        // 只有吃饱（满格）才允许自然回血：不再 18/20 就缓慢自愈。
         natural_regen_min_food:cap,
         peaceful_saturation_cap:cap as f32,
     }
@@ -40,19 +28,12 @@ pub fn cap(h:&dyn Host,p:PlayerRef)->Option<i32>{
     let xp=p.experience(h)?;
     Some(cap_for_level(xp.level))
 }
-/// 再生护甲触发门槛：原生规则按当前饱食上限的 90%；默认原版条按 18/20。
+/// 再生护甲仍在饱食上限的约 90% 时生效。
 pub fn regen_threshold(h:&dyn Host,p:PlayerRef)->i32{
     cap(h,p).map_or(5,|c|(c*9+5)/10)
 }
-/// 默认（旧主机）路径的内部原版上限仍为 20 点，但每 tick 强制把实际
-/// 饱食/饱和度压到 6 点（3 格），不再随等级涨到 10 格。
-/// 引擎 FoodRules::max_level 只能到 20 点（10 格），健康上限已扩到 40 点
-/// （20 颗心），饱食条无法再跟着扩到 20 格；旧客户端也不一定响应自定义
-/// health_hud。因此按用户要求退回“默认 10 格满格”，通过把每次实际消耗翻倍
-/// （饱食/饱和度每下降 1 点再追加扣 1 点）保持生存压力。
-const LEGACY_FOOD_CAP:i32=20;
 #[derive(Clone,Copy)]
-struct Before{level:i32,saturation:f32}
+struct Before{saturation:f32}
 static BEFORE:std::sync::Mutex<std::collections::BTreeMap<u128,Before>>=std::sync::Mutex::new(std::collections::BTreeMap::new());
 /// 实体网络 id -> 当前是否处于“可被引擎自然回血”的状态（生存/冒险、饱食达到回血线、没有再生药水效果）。
 /// living_heal 钩子只能拿到实体 id，不能回查 host，因此每 tick 在服务端刷新这份快照。
@@ -80,11 +61,21 @@ pub fn reset(){
 pub fn food_pre(side:HostSide<'_>,e:&mut PlayerTickPreEvent){
     let HostSide::Server(h)=side else{return};
     let p=e.player;
-    if !survival(h,p){return}
+    if !survival(h,p){
+        // 游戏模式改变时恢复原版规则，避免创造模式继续携带生存上限。
+        if p.food_rules(h).is_some_and(|r|r!=FoodRules::default()){
+            let _=p.set_food_rules(h,FoodRules::default());
+        }
+        return
+    }
+    let Some(cap)=cap(h,p)else{return};
+    // 先应用真实上限再执行引擎进食、疾跑和回血判定，不能只在 tick 后修改数值。
+    if !ensure_food_rules(h,p,cap){return}
+    clamp_food(h,p,cap);
     let Some(f)=p.food(h) else{return};
     if let Ok(mut m)=BEFORE.lock(){
         if m.len()>=1024{m.clear();}
-        m.insert(p.uuid(),Before{level:f.level.clamp(0,LEGACY_FOOD_CAP),saturation:f.saturation.max(0.0)});
+        m.insert(p.uuid(),Before{saturation:f.saturation.max(0.0)});
     }
 }
 fn clamp_food(h:&mut dyn ServerHost,p:PlayerRef,cap:i32){
@@ -114,15 +105,17 @@ fn update_snapshot(h:&dyn Host,p:PlayerRef,cap:i32){
         m.insert(p.entity().id(),natural);
     }
 }
-fn native_food_tick(h:&mut dyn ServerHost,p:PlayerRef,cap:i32){
+/// 只有真实规则确认写入才允许压低实际饱食量。若宿主未准备好，
+/// 下一 tick 重试；避免原版疾跑门槛 6 与贝爷上限 6 互相冲突。
+fn ensure_food_rules(h:&mut dyn ServerHost,p:PlayerRef,cap:i32)->bool{
     let rules=rules_for(cap);
-    if p.food_rules(h)!=Some(rules){
-        let _=p.set_food_rules(h,rules);
+    match p.food_rules(h){
+        Some(current) if current==rules=>true,
+        Some(_)=>p.set_food_rules(h,rules),
+        None=>false,
     }
-    clamp_food(h,p,cap);
 }
-/// 玩家 tick 后同步饱食上限；旧主机走增量缩放，开启原生规则时用引擎 FoodRules。
-/// 无论哪条路径，都额外加速饱和度消耗并刷新自然回血快照。
+/// tick 后处理实际变化和等级下降，不把上限收缩误算成疲劳消耗。
 pub fn food_tick(h:&mut dyn ServerHost,p:PlayerRef){
     if !survival(h,p){
         if let Ok(mut m)=SNAP.lock(){m.remove(&p.entity().id());}
@@ -130,10 +123,29 @@ pub fn food_tick(h:&mut dyn ServerHost,p:PlayerRef){
         return;
     }
     let Some(cap)=cap(h,p)else{return};
-    let cap=cap.clamp(6,LEGACY_FOOD_CAP);
-    if native_enabled(){native_food_tick(h,p,cap)}else{clamp_food(h,p,cap)}
+    if !ensure_food_rules(h,p,cap){
+        if let Ok(mut m)=BEFORE.lock(){m.remove(&p.uuid());}
+        return;
+    }
     extra_saturation_decay(h,p);
+    clamp_food(h,p,cap);
     update_snapshot(h,p,cap);
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn food_progression(){
+        for (level,want) in [(-100,6),(0,6),(4,6),(5,8),(10,10),(30,18),(34,18),(35,20),(85,20),(i32::MAX,20)]{
+            assert_eq!(cap_for_level(level),want);
+            let r=rules_for(want);
+            assert!(r.is_valid());
+            assert_eq!(r.max_level,want);
+            assert!(r.sprint_threshold<want as f32);
+            assert_eq!(r.peaceful_saturation_cap,want as f32);
+        }
+    }
 }
 /// 引擎的自然回血（饱食/和平）每次最多 1 点，统一减半：1 点/80 tick → 2 点/160 tick 的实际速度。
 /// 瞬时治疗药水（4/8 点）、再生药水效果和模组自身治疗不在此列。
@@ -145,3 +157,4 @@ pub fn living_heal(context:&dyn LoopContext,e:&mut LivingHealEvent)->Flow{
     if natural{e.amount*=NATURAL_HEAL_SCALE;}
     Flow::Continue
 }
+

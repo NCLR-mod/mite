@@ -28,21 +28,17 @@ impl Events{
     pub fn config(&self,c:&ConfigFile){
         if c.mod_id!="mite" || c.file!="mite-server.toml"{return}
         let (mut tp,mut heat,mut duration)=(false,true,1800);
-        let mut native_food=false;
         for line in c.text.lines(){
             let raw=line.split('#').next().unwrap_or("");
             let Some((k,v))=raw.split_once('=')else{continue};
             match (k.trim(),v.trim()){
                 ("underworld_random_teleport","true")=>tp=true,
                 ("netherrack_damage","false")=>heat=false,
-                ("native_food_rules","true")=>native_food=true,
-                ("legacy_food_rules","true")=>native_food=false,
                 ("underworld_random_teleport_seconds",v)=>{if let Ok(n)=v.parse::<i32>(){duration=n.clamp(60,86400);}},
                 _=>{}
             }
         }
         self.teleport.store(tp,Relaxed);self.heat_on.store(heat,Relaxed);self.seconds.store(duration,Relaxed);
-        crate::world_rules::set_native(native_food);
     }
     pub fn reset(&self){
         self.phase.store(0,Relaxed);
@@ -469,3 +465,4 @@ fn cave_spawn(h:&mut dyn ServerHost,level:LevelRef,time:i64){
         }
     }
 }
+

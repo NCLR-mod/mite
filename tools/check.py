@@ -2,22 +2,16 @@ from pathlib import Path
 import hashlib,json,tomllib,zipfile
 p=Path(__file__).resolve().parents[1]
 ns='mite'
-# 旧 NCLR 构建没有 2026-12-16 才加入的 player_food_rules / player_set_food_rules；
-# 默认调用会让 wasm trap 并停用整个模组。以下三项必须保持，禁止改回默认启用。
+# 0.4.81 针对支持 FoodRules 的 NCLR 2.5.2；不再固守旧宿主回退路径。
 _wr=(p/'src/world_rules.rs').read_text()
-_lib=(p/'src/lib.rs').read_text()
-_te=(p/'src/timed_events.rs').read_text()
-assert 'static NATIVE:AtomicBool=AtomicBool::new(false)' in _wr
-assert 'native_food_rules = false' in _lib
-assert 'let mut native_food=false;' in _te
-assert 'set_native(!legacy_food)' not in _te
-assert 'const LEGACY_FOOD_CAP:i32=20;' in _wr
-assert 'health_hud' in (p/'src/health_hud.rs').read_text() and 'None' in (p/'src/health_hud.rs').read_text()
+_hud=(p/'src/health_hud.rs').read_text()
+assert 'p.set_food_rules(h,rules)' in _wr and 'ensure_food_rules(h,p,cap)' in _wr
+assert 'p.food_rules(h)' in _hud and 'let icons=(cap+1)/2;' in _hud
 assets=next((p/'upstream').glob('MITE-ITE-*'))/'src/assets/minecraft'
 with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
     assert z.testzip() is None
     m=tomllib.loads(z.read('horizon-mod.toml').decode())
-    assert m['id']==ns and m.get('name')=='贝爷生存' and not m.get('requires') and m['version']=='0.4.80'
+    assert m['id']==ns and m.get('name')=='贝爷生存' and not m.get('requires') and m['version']==tomllib.loads((p/'horizon-mod.toml').read_text())['version']
     registered=json.loads(z.read('src/tool_wear_ids.rs'))
     assert len(registered)==len(set(registered)) and len(registered)>=70
     for k,dur in [('flint_hatchet',400),('copper_pickaxe',4800),('iron_pickaxe',9600),('mithril_pickaxe',76800),('adamantium_pickaxe',307200),('vibranium_pickaxe',614400)]:
@@ -485,3 +479,4 @@ with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
         assert obj['components']['minecraft:equippable']['slot']==slot
         assert obj['components']['minecraft:equippable']['asset_id']==f'{ns}:vibranium'
 print('PASS: standalone package / tier recipes / source texture samples / 4 armor slots / progression reachability')
+
