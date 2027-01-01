@@ -8,6 +8,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: mite-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NCLR_REV: bd2cab9c041d720eb1d43161cb64e33b31d02e52
+  RUST_TOOLCHAIN: '1.99.1'
+  CARGO_INCREMENTAL: '0'
+
 jobs:
   build:
     if: github.repository != 'NCLR-mod/.github'
@@ -19,90 +28,176 @@ jobs:
       - name: Verify Apple Silicon runner
         run: |
           set -euxo pipefail
-          uname -m
           test "$(uname -m)" = "arm64"
           sw_vers
+          echo "HORIZON_DIR=$RUNNER_TEMP/horizon" >> "$GITHUB_ENV"
+          echo "STAGE=$RUNNER_TEMP/horizon/target/mite-stage" >> "$GITHUB_ENV"
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
         with:
-          targets: wasm32-unknown-unknown
+          python-version: '3.12'
+
+      - name: Install release Rust toolchain
+        run: |
+          set -euxo pipefail
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-unknown-unknown
+          rustup default "$RUST_TOOLCHAIN"
+          rustc -Vv
 
       - name: Test recipe placement matcher
         run: |
+          set -euxo pipefail
           rustc --edition=2024 --test src/recipe_match.rs -o "$RUNNER_TEMP/mite-recipe-tests"
           "$RUNNER_TEMP/mite-recipe-tests"
 
-      - name: Clone NCLR
+      - name: Clone NCLR 2.5.2
         run: |
           set -euxo pipefail
-          git clone --depth 1 https://github.com/NativeCraftLauncherRust/NCLR.git "$RUNNER_TEMP/NCLR"
+          git clone --depth 1 --branch V2.5.2 https://github.com/NativeCraftLauncherRust/NCLR.git "$RUNNER_TEMP/NCLR"
+          test "$(git -C "$RUNNER_TEMP/NCLR" rev-parse HEAD)" = "$NCLR_REV"
+          test -f "$RUNNER_TEMP/NCLR/ios/wasm-std/manifest.json"
 
       - name: Prepare Horizon
-        env:
-          HORIZON_DIR: ${{ runner.temp }}/horizon
         run: |
           set -euxo pipefail
           cd "$RUNNER_TEMP/NCLR/scripts"
           bash prepare-horizon.sh
+          test -f "$HORIZON_DIR/crates/horizon-mod-api/Cargo.toml"
 
-      - name: Build mod tools and wasm-std
-        env:
-          HORIZON_DIR: ${{ runner.temp }}/horizon
+      - name: Stage mod against local Horizon API
         run: |
           set -euxo pipefail
+          mkdir -p "$STAGE"
+          rsync -a --exclude /.git --exclude /.github --exclude /target --exclude /dist --exclude /output --exclude /upstream --exclude '*.hmod' --exclude /mod.wasm ./ "$STAGE/"
+          python3 - "$STAGE" <<'PY'
+          from pathlib import Path
+          import re, shutil, sys, tomllib
+          stage = Path(sys.argv[1])
+          cargo = stage / "Cargo.toml"
+          manifest = cargo.read_text()
+          # Same source layout as NCLR's official wasm-smoke fixture.
+          manifest, count = re.subn(r'(horizon-mod-api\s*=\s*\{[^}]*?path\s*=\s*)"[^"]+"', r'\1"../../crates/horizon-mod-api"', manifest)
+          if count != 1:
+              raise SystemExit("expected exactly one horizon-mod-api path dependency")
+          # The prepared local checkout replaces the unavailable remote SDK archive.
+          manifest = re.sub(r'(?m)^\[package\.metadata\.horizon\]\s*\n(?:[^\[\n].*\n|\n)*', '', manifest)
+          parsed = tomllib.loads(manifest)
+          assert "workspace" in parsed, "staged crate must be independent of engine workspace"
+          assert (stage / parsed["dependencies"]["horizon-mod-api"]["path"] / "Cargo.toml").is_file()
+          cargo.write_text(manifest)
+          pack = stage / "pack"
+          for folder in ("assets", "data"):
+              src = pack / folder
+              assert src.is_dir() and any(p.is_file() for p in src.rglob("*")), f"missing content: {src}"
+              shutil.copytree(src, stage / folder, dirs_exist_ok=True)
+          mod = tomllib.loads((stage / "horizon-mod.toml").read_text(encoding="utf-8-sig"))
+          assert mod["id"] == "mite" and mod["version"] == parsed["package"]["version"]
+          with open(__import__("os").environ["GITHUB_ENV"], "a") as env:
+              env.write(f'MOD_ID={mod["id"]}\nMOD_VERSION={mod["version"]}\n')
+          PY
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: mite-cargo-${{ runner.os }}-${{ runner.arch }}-${{ env.NCLR_REV }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            mite-cargo-${{ runner.os }}-${{ runner.arch }}-${{ env.NCLR_REV }}-
+
+      - name: Check guest Rust code before compiling tools
+        run: |
+          set -euxo pipefail
+          cd "$STAGE"
+          cargo +"$RUST_TOOLCHAIN" check --lib --target wasm32-unknown-unknown
+
+      - name: Restore compiled NCLR tools
+        id: tools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.HORIZON_DIR }}/target/fast/cargo-horizon-mod
+            ${{ env.HORIZON_DIR }}/target/fast/nclr-wasm-verify
+          key: mite-tools-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_TOOLCHAIN }}-${{ env.NCLR_REV }}
+
+      - name: Build mod tools (only on cache miss)
+        run: |
+          set -euxo pipefail
+          if [ -x "$HORIZON_DIR/target/fast/cargo-horizon-mod" ] && [ -x "$HORIZON_DIR/target/fast/nclr-wasm-verify" ]; then
+            exit 0
+          fi
           cd "$HORIZON_DIR"
-          CARGO_INCREMENTAL=0 cargo build \
+          cargo +"$RUST_TOOLCHAIN" build \
             --manifest-path "$HORIZON_DIR/Cargo.toml" \
             --target-dir "$HORIZON_DIR/target" \
             --profile fast \
             -p cargo-horizon-mod -p horizon-mod-wasm \
             --bin cargo-horizon-mod --bin nclr-wasm-verify \
             --features horizon-mod-wasm/release-verifier
-          mkdir -p "$RUNNER_TEMP/wasm-std"
-          PATH="$HORIZON_DIR/target/fast:$PATH" \
-            cargo horizon-mod wasm-std "$RUNNER_TEMP/wasm-std/horizon-wasm-std.wasm"
 
-      - name: Build and package hmod
-        env:
-          HORIZON_DIR: ${{ runner.temp }}/horizon
+      - name: Save compiled NCLR tools
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.HORIZON_DIR }}/target/fast/cargo-horizon-mod
+            ${{ env.HORIZON_DIR }}/target/fast/nclr-wasm-verify
+          key: ${{ steps.tools-cache.outputs.cache-primary-key }}
+
+      - name: Compile guest WASM and package hmod
         run: |
           set -euxo pipefail
-          # Tolerate a UTF-8 BOM at the start of horizon-mod.toml.
-          MOD_ID="$(sed -n 's/^[^a-zA-Z]*id = "\([^"]*\)".*/\1/p' horizon-mod.toml | head -n 1)"
-          MOD_VERSION="$(sed -n 's/^[^a-zA-Z]*version = "\([^"]*\)".*/\1/p' horizon-mod.toml | head -n 1)"
-          test -n "$MOD_ID" && test -n "$MOD_VERSION"
-
-          # Every mod may point horizon-* path dependencies at its author's local
-          # or relative engine tree; redirect all of them to this runner's
-          # prepared Horizon tree before building.
-          STAGE="$HORIZON_DIR/build-mods/$MOD_ID"
-          rm -rf "$STAGE"
-          mkdir -p "$STAGE"
-          cp -R . "$STAGE/"
-          rm -rf "$STAGE/.git" "$STAGE/target" "$STAGE/mod.wasm" "$STAGE/.github"
-          find "$STAGE" -name '*.hmod' -delete
-          sed -i '' -E \
-            "s|^([[:space:]]*)(horizon-[a-zA-Z0-9_-]+)([[:space:]]*=[[:space:]]*\{[^}]*)path[[:space:]]*=[[:space:]]*\"[^\"]*\"|\1\2\3path = \"$HORIZON_DIR/crates/\2\"|" \
-            "$STAGE/Cargo.toml"
-
           cd "$STAGE"
-          PATH="$HORIZON_DIR/target/fast:$PATH" \
-          CARGO_INCREMENTAL=0 \
-            cargo horizon-mod build --wasm
+          unset CARGO_TARGET_DIR
+          "$HORIZON_DIR/target/fast/cargo-horizon-mod" horizon-mod build --wasm
+          test -f "$STAGE/target/horizon-mod/$MOD_ID.hmod"
 
-          HMOD="$STAGE/target/horizon-mod/$MOD_ID.hmod"
-          test -f "$HMOD"
-
-          "$HORIZON_DIR/target/fast/nclr-wasm-verify" \
-            "$RUNNER_TEMP/wasm-std" "$HMOD"
-
+      - name: Validate packaged resources and WASM
+        run: |
+          set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp "$HMOD" "$GITHUB_WORKSPACE/dist/$MOD_ID.hmod"
-          cp "$STAGE/mod.wasm" "$GITHUB_WORKSPACE/dist/$MOD_ID-$MOD_VERSION.wasm"
+          python3 - "$STAGE" "$GITHUB_WORKSPACE/dist" "$MOD_ID" "$MOD_VERSION" <<'PY'
+          import hashlib, sys, tomllib, zipfile
+          from pathlib import Path
+          stage, dist = map(Path, sys.argv[1:3])
+          mod_id, version = sys.argv[3:5]
+          source = stage / "target" / "horizon-mod" / f"{mod_id}.hmod"
+          final = dist / f"{mod_id}.hmod"
+          with zipfile.ZipFile(source) as src, zipfile.ZipFile(final, "w", zipfile.ZIP_DEFLATED) as dst:
+              assert src.testzip() is None, "corrupt tool-generated archive"
+              names = set(src.namelist())
+              assert len(names) == len(src.namelist()), "duplicate package entries"
+              for entry in src.infolist():
+                  dst.writestr(entry, src.read(entry))
+              # Older packagers may not include all asset/data entries.
+              for folder in ("assets", "data"):
+                  for path in sorted((stage / "pack" / folder).rglob("*")):
+                      if not path.is_file():
+                          continue
+                      name = path.relative_to(stage / "pack").as_posix()
+                      if name in names:
+                          assert src.read(name) == path.read_bytes(), f"changed resource: {name}"
+                      else:
+                          dst.write(path, name)
+          with zipfile.ZipFile(final) as z:
+              assert z.testzip() is None
+              wasm = z.read("mod.wasm")
+              manifest = tomllib.loads(z.read("horizon-mod.toml").decode("utf-8-sig"))
+              assert manifest["id"] == mod_id and manifest["version"] == version
+              assert wasm.startswith(b"\0asm\1\0\0\0"), "invalid WASM header"
+              assert manifest["wasm"]["sha512"] == hashlib.sha512(wasm).hexdigest()
+              assert any(n.startswith("assets/mite/") and n.endswith(".png") for n in z.namelist())
+              assert any(n.startswith("data/mite/recipe/") and n.endswith(".json") for n in z.namelist())
+              (dist / f"{mod_id}-{version}.wasm").write_bytes(wasm)
+              print(f"Validated {len(z.namelist())} package entries, {len(wasm)} WASM bytes")
+          PY
+          # Link against the actual standard libraries shipped in NCLR 2.5.2,
+          # not a newly built std that may use a different ABI.
+          "$HORIZON_DIR/target/fast/nclr-wasm-verify" \
+            "$RUNNER_TEMP/NCLR/ios/wasm-std" --load-only "$GITHUB_WORKSPACE/dist/$MOD_ID.hmod"
           (cd "$GITHUB_WORKSPACE/dist" && shasum -a 512 "$MOD_ID.hmod" > SHA512SUMS)
           (cd "$GITHUB_WORKSPACE" && zip -q -r "dist/$MOD_ID-$MOD_VERSION-hmod.zip" dist/"$MOD_ID.hmod" dist/SHA512SUMS)
-          echo "MOD_ID=$MOD_ID" >> "$GITHUB_ENV"
-          echo "MOD_VERSION=$MOD_VERSION" >> "$GITHUB_ENV"
 
       - name: Upload hmod artifact
         uses: actions/upload-artifact@v4
@@ -121,14 +216,13 @@ jobs:
           set -euxo pipefail
           TAG="v$MOD_VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; skipping."
+            echo "Release $TAG already exists; validated artifact is available from Actions."
             exit 0
           fi
-          gh release create "$TAG" \
+          gh release create "$TAG" --target "$GITHUB_SHA" \
             --title "$MOD_ID $MOD_VERSION" \
-            --notes "Automated build of $MOD_ID $MOD_VERSION from $GITHUB_SHA." \
+            --notes "Automated build of $MOD_ID $MOD_VERSION from $GITHUB_SHA against NCLR 2.5.2." \
             dist/"$MOD_ID.hmod" \
             dist/SHA512SUMS \
             dist/"$MOD_ID-$MOD_VERSION-hmod.zip" \
             dist/"$MOD_ID-$MOD_VERSION.wasm"
-
