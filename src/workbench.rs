@@ -5,6 +5,7 @@ const PRODUCT:usize=9;
 const OVER:&str="mite_out_over";
 const START:i32=700;
 pub const AUTOFILL_BASE:i32=800;
+pub const AUTOFILL_ALL_MASK:i32=0x4000_0000;
 static OPEN_BENCH:std::sync::Mutex<Option<BTreeMap<u128,[i32;3]>>> = std::sync::Mutex::new(None);
 fn remember_open(player:u128,pos:[i32;3]){
  if let Ok(mut m)=OPEN_BENCH.lock(){m.get_or_insert_with(BTreeMap::new).insert(player,pos);}
@@ -149,22 +150,36 @@ fn pattern_of(kind:&str)->Option<&'static [&'static str;3]>{
 }
 fn matches_pattern(h:&dyn Host,slots:&[Option<ItemStack>],pat:&[&str;3],ingot:&str,handle:&str)->bool{
  if slots.len()!=9{return false}
- for row in 0..3{
-  for col in 0..3{
-   let want=pat[row].as_bytes().get(col).copied().unwrap_or(b' ');
-   let actual=&slots[row*3+col];
-   let ok=match want{
-    b' '=>actual.is_none(),
-    b'I'=>actual.as_ref().is_some_and(|s|s.count()>0&&s.item().id(h)==ingot),
-    b'S'=>actual.as_ref().is_some_and(|s|{
-     let id=s.item().id(h);s.count()>0&&(id==handle||(handle=="minecraft:stick"&&id=="mite:obsidian_stick"))
-    }),
+ let width=pat.iter().map(|r|r.len()).max().unwrap_or(0);
+ let height=pat.iter().rposition(|r|!r.trim().is_empty()).map_or(0,|i|i+1);
+ if width==0||height==0||width>3||height>3{return false}
+ // Vanilla shaped matching: translate bounding rectangle and allow a horizontal mirror.
+ for oy in 0..=3-height{for ox in 0..=3-width{for mirror in [false,true]{
+  let matches=(0..9).all(|i|{
+   let (x,y)=(i%3,i/3);
+   let want=if x>=ox&&x<ox+width&&y>=oy&&y<oy+height{
+    let col=if mirror{width-1-(x-ox)}else{x-ox};
+    pat[y-oy].as_bytes().get(col).copied().unwrap_or(b' ')
+   }else{b' '};
+   match want{
+    b' '=>slots[i].is_none(),
+    b'I'=>slots[i].as_ref().is_some_and(|s|s.count()>0&&s.item().id(h)==ingot),
+    b'S'=>slots[i].as_ref().is_some_and(|s|{let id=s.item().id(h);s.count()>0&&(id==handle||(handle=="minecraft:stick"&&id=="mite:obsidian_stick"))}),
     _=>false,
-   };
-   if !ok{return false}
+   }
+  });
+  if matches{return true}
+ }}}
+ false
+}
+fn required_tool_rank(id:&str)->i32{
+ let Some(path)=id.strip_prefix("mite:")else{return 0};
+ for t in &TIERS{
+  if let Some(kind)=path.strip_prefix(t.prefix).and_then(|p|p.strip_prefix('_')){
+   if t.kinds.contains(&kind){return t.rank}
   }
  }
- true
+ 0
 }
 fn tool_recipe(h:&dyn Host,slots:&[Option<ItemStack>],kind:&str)->Option<RecipeMatch>{
  let rank=bench(kind).map_or(0,|b|b.4);
@@ -264,12 +279,14 @@ fn craft_plan(h:&dyn Host,slots:&[Option<ItemStack>],r:&RecipeMatch)->Option<Vec
  Some(plan)
 }
 fn resolve_recipe(h:&dyn Host,id:&str,slots:&[Option<ItemStack>])->Option<(RecipeMatch,i64)>{
+ if slots.iter().all(Option::is_none){return None}
  let l=h.level(&h.dimension().to_string())?;
  let ty=Identifier::parse("minecraft:crafting").unwrap();
  let own=tool_recipe(h,slots,id);
  let r=own.or_else(||l.recipe_for(h,&ty,&RecipeInput::Crafting{width:3,height:3,slots:slots.to_vec()}).ok().flatten())?;
  if !matches!(r.recipe.namespace(),"minecraft"|"mite")
   ||!matches!(r.output.item().id(h).split(':').next(),Some("minecraft"|"mite")){return None}
+ if required_tool_rank(&r.output.item().id(h))>bench_rank(id){return None}
  craft_plan(h,slots,&r)?;
  let sig=fingerprint(slots,&r);
  Some((r,sig))
@@ -277,8 +294,7 @@ fn resolve_recipe(h:&dyn Host,id:&str,slots:&[Option<ItemStack>])->Option<(Recip
 pub fn container_click(h:&mut dyn ServerHost,e:&mut ContainerClickEvent<'_>)->Flow{
  // 成品槽常驻显示可制作成品的预览，但预览不是真实产物：任何点击方式都不能直接取走。
  // 只有 已完成(mite_done) 时才放行原版取出；制作中或仅预览时统一拦截，
- // 其中空手左键点预览才作为“确认开始制作”，其余（右键/Shift/数字键/手持物品/拖拽）
- // 全部取消，避免把预览成品白拿出去再被下一 tick 重新生成。
+ // 普通点击或 Shift 点击可开始计时；其他动作仍不允许取出预览，避免刷物品。
  if e.slot!=PRODUCT as i32{return Flow::Continue}
  let Some(pos)=peek_open(e.player)else{return Flow::Continue};
  let Some(p)=h.player(e.player)else{return Flow::Continue};
@@ -294,7 +310,9 @@ pub fn container_click(h:&mut dyn ServerHost,e:&mut ContainerClickEvent<'_>)->Fl
  }
  if items.len()!=10{return Flow::Continue}
  let bar=backend.block_entity_data_slots(ent).and_then(|d|d.first().copied()).unwrap_or(0);
- let done=backend.block_entity_data(ent).is_some_and(|n|number(&n,"mite_done")!=0);
+ let nbt=backend.block_entity_data(ent).unwrap_or_default();
+ let done=number(&nbt,"mite_done")!=0;
+ let running=number(&nbt,"mite_run_sig")!=0;
  if items[PRODUCT].is_some(){
   if done{
    // 成品超出单格叠加上限时，余量随第一次取出一并交付（先清 NBT 防止重复发）。
@@ -308,10 +326,10 @@ pub fn container_click(h:&mut dyn ServerHost,e:&mut ContainerClickEvent<'_>)->Fl
    // 保持打开映射：同一界面里继续制作下一批时仍要拦截预览成品。
    return Flow::Continue
   }
-  if bar>0||e.button!=0||e.mode!=0||e.carried.is_some(){
+  if bar>0||running||!matches!(e.mode,0|1)||e.carried.is_some(){
    e.cancelled=true;return Flow::Cancel
   }
- }else if e.button!=0||e.mode!=0||e.carried.is_some(){
+ }else if running||!matches!(e.mode,0|1)||e.carried.is_some(){
   return Flow::Continue
  }
  let Some((_,sig))=resolve_recipe(h,&id,&items[..9])else{
@@ -329,104 +347,139 @@ pub fn container_click(h:&mut dyn ServerHost,e:&mut ContainerClickEvent<'_>)->Fl
  e.cancelled=true;
  Flow::Cancel
 }
-fn inventory_items(h:&mut dyn ServerHost,p:PlayerRef)->Option<Vec<(u32,ItemStack)>>{
+fn inventory_items(h:&dyn Host,p:PlayerRef)->Option<Vec<Option<ItemStack>>>{
  let b=mod_api::backend_of(h)?;
- Some(b.player_inventory_slots(p)?.into_iter().filter(|(slot,_)|*slot<36).collect())
-}
-fn counts_from(inv:&[(u32,ItemStack)],h:&dyn Host,extra:&[Option<ItemStack>])->BTreeMap<String,u32>{
- let mut m=BTreeMap::new();
- for (_,st) in inv{let n=st.count().max(1);*m.entry(st.item().id(h)).or_insert(0)+=n;}
- for st in extra.iter().flatten(){let n=st.count().max(1);*m.entry(st.item().id(h)).or_insert(0)+=n;}
- m
-}
-fn solve_slots(slots:&[Option<Vec<String>>;9],have:&BTreeMap<String,u32>)->Option<[Option<String>;9]>{
- let mut cells:Vec<(usize,&Vec<String>)>=Vec::new();
- for (i,c) in slots.iter().enumerate(){if let Some(v)=c{cells.push((i,v));}}
- if cells.is_empty(){return None}
- let mut rem=have.clone();
- let mut out:[Option<String>;9]=std::array::from_fn(|_|None);
- fn rec(i:usize,cells:&[(usize,&Vec<String>)],rem:&mut BTreeMap<String,u32>,out:&mut [Option<String>;9])->bool{
-  if i>=cells.len(){return true}
-  let (slot,cands)=cells[i];
-  for id in cands{
-   if let Some(n)=rem.get_mut(id)&&*n>0{
-    *n-=1;out[slot]=Some(id.clone());
-    if rec(i+1,cells,rem,out){return true}
-    out[slot]=None;*rem.get_mut(id).unwrap()+=1;
-   }
-  }
-  false
+ let mut out=vec![None;36];
+ for (slot,stack) in b.player_inventory_slots(p)?{
+  if slot<36{out[slot as usize]=Some(stack);}
  }
- if rec(0,&cells,&mut rem,&mut out){Some(out)}else{None}
+ Some(out)
 }
-fn take_from_inventory(h:&mut dyn ServerHost,p:PlayerRef,inv:&mut Vec<(u32,ItemStack)>,id:&str)->bool{
- let Some(pos)=inv.iter().position(|(_,s)|s.count()>0&&s.item().id(h)==id)else{return false};
- let rest=inv[pos].1.clone().shrink(1);
- if p.set_inventory_slot(h,inv[pos].0,rest.clone()).is_err(){return false}
- if let Some(left)=rest{inv[pos].1=left}else{inv.remove(pos);}
+fn counts_from(h:&dyn Host,pool:&[Option<ItemStack>])->BTreeMap<String,u32>{
+ let mut counts=BTreeMap::new();
+ for s in pool.iter().flatten(){*counts.entry(s.item().id(h)).or_insert(0)+=s.count();}
+ counts
+}
+/// Stage one real item into a grid stack without losing its components/durability.
+fn move_one(h:&dyn Host,pool:&mut[Option<ItemStack>],dest:&mut Option<ItemStack>,id:&str)->bool{
+ let Some(i)=pool.iter().position(|s|s.as_ref().is_some_and(|s|s.count()>0&&s.item().id(h)==id
+  &&dest.as_ref().is_none_or(|d|d.is_stackable_with(s)&&d.count()<output_max(h,d))))else{return false};
+ let mut one=pool[i].as_ref().unwrap().clone();
+ if one.set_count(1).is_err(){return false}
+ if let Some(d)=dest.as_mut(){if d.set_count(d.count()+1).is_err(){return false}}
+ else{*dest=Some(one);}
+ pool[i]=pool[i].take().and_then(|s|s.shrink(1));
  true
 }
-fn autofill(h:&mut dyn ServerHost,p:PlayerRef,e:&mut MenuButtonEvent<'_>,mut raw:i32){
- if raw<0{return}
+/// Insert leftover real grid stacks into a staged 36-slot player inventory.
+fn return_to_inventory(h:&dyn Host,inv:&mut[Option<ItemStack>],mut stack:ItemStack)->bool{
+ for slot in inv.iter_mut(){
+  let Some(existing)=slot.as_mut()else{continue};
+  if !existing.is_stackable_with(&stack){continue}
+  let n=output_max(h,existing).saturating_sub(existing.count()).min(stack.count());
+  if n==0{continue}
+  if existing.set_count(existing.count()+n).is_err(){return false}
+  match stack.shrink(n){Some(left)=>stack=left,None=>return true}
+ }
+ for slot in inv.iter_mut(){
+  if slot.is_some(){continue}
+  let n=output_max(h,&stack).min(stack.count());
+  let mut part=stack.clone();
+  if part.set_count(n).is_err(){return false}
+  *slot=Some(part);
+  match stack.shrink(n){Some(left)=>stack=left,None=>return true}
+ }
+ false
+}
+fn grid_matches(h:&dyn Host,grid:&[Option<ItemStack>],spec:&crate::recipe_book::RecipeSpec)->bool{
+ grid.iter().zip(&spec.slots).all(|(s,c)|match(s,c){
+  (None,None)=>true,
+  (Some(s),Some(ids))=>ids.iter().any(|id|id==&s.item().id(h)),
+  _=>false,
+ })
+}
+fn recipe_is_match(h:&dyn Host,id:&str,grid:&[Option<ItemStack>],spec:&crate::recipe_book::RecipeSpec)->bool{
+ resolve_recipe(h,id,grid).is_some_and(|(r,_)|{
+  r.output.item().id(h)==spec.result_id&&
+  if spec.recipe_id.starts_with("tool:"){r.recipe.to_string()==spec.result_id}else{r.recipe.to_string()==spec.recipe_id}
+ })
+}
+fn autofill(h:&mut dyn ServerHost,p:PlayerRef,e:&mut MenuButtonEvent<'_>,button:i32,all:bool){
+ if e.carried.is_some(){return}
  let specs=crate::recipe_book::specs(&*h);
- let Some(spec)=specs.get(raw as usize)else{return};
- if spec.rank>bench_rank(e.entity.id()){
-  let _=p.action_bar(h,Text::literal(format!("工作台等级不足，需要等级 {} 的工作台",spec.rank)));
-  return
+ let mut matching=specs.iter().filter(|s|s.button==button);
+ let Some(spec)=matching.next()else{return};
+ if matching.next().is_some(){return} // refuse hash collision rather than place the wrong recipe
+ if spec.rank>bench_rank(e.entity.id()){return}
+ if e.entity.items.len()!=10{return}
+ if number(&e.entity.nbt,"mite_run_sig")!=0||number(&e.entity.nbt,"mite_done")!=0{
+  let _=p.action_bar(h,Text::literal("请先取出成品或等待正在制作的配方"));return
  }
- let bar=e.entity.data.first().copied().unwrap_or(0);
- if bar>0||number(&e.entity.nbt,"mite_run_sig")!=0||number(&e.entity.nbt,"mite_done")!=0{
-  let _=p.action_bar(h,Text::literal("工作台正在制作中，请稍候"));return
+ let Some(old_inv)=inventory_items(h,p)else{return};
+ let old_grid=e.entity.items[..9].to_vec();
+ let same=grid_matches(h,&old_grid,spec)&&recipe_is_match(h,e.entity.id(),&old_grid,spec);
+ let mut grid=if same{old_grid.clone()}else{vec![None;9]};
+ // Pool: previous grid first, then the player's inventory. Actual ItemStacks are
+ // moved, never recreated from the item ID (custom names/components stay intact).
+ let mut pool=if same{vec![None;9]}else{old_grid};
+ pool.extend(old_inv.iter().cloned());
+ let mut filled=0;
+ for _ in 0..(if all{64}else{1}){
+  let mut choices=spec.slots.clone();
+  // Vanilla repeat click fills to one above the least-filled ingredient slot.
+  // Don't require extra items for stacks already above that count.
+  let target=spec.slots.iter().enumerate().filter(|(_,c)|c.is_some())
+   .map(|(i,_)|grid[i].as_ref().map_or(0,|s|s.count())).min().unwrap_or(0).saturating_add(1);
+  for i in 0..9{if let Some(s)=grid[i].as_ref(){
+   choices[i]=if s.count()>=target{None}else{Some(vec![s.item().id(h)])};
+  }}
+  let Some(ids)=crate::recipe_book::solve_slots(&choices,&counts_from(h,&pool))else{break};
+  let mut next_pool=pool.clone();let mut next_grid=grid.clone();
+  let mut ok=true;
+  for (i,id) in ids.iter().enumerate(){if let Some(id)=id{
+   if !move_one(h,&mut next_pool,&mut next_grid[i],id){ok=false;break}
+  }}
+  if !ok||!recipe_is_match(h,e.entity.id(),&next_grid,spec){break}
+  pool=next_pool;grid=next_grid;filled+=1;
  }
- let mut items=e.entity.items.clone();
- if items.len()!=10{return}
- let Some(mut inv)=inventory_items(h,p)else{
-  let _=p.action_bar(h,Text::literal("读取背包失败，请手动把材料放进合成格"));return
- };
- // 先只检查材料，不够时不改动原有合成格，由客户端显示配方预览。
- let have=counts_from(&inv,h,&items[..9]);
- if solve_slots(&spec.slots,&have).is_none(){
-  let _=p.action_bar(h,Text::literal("材料不足，已在合成格显示所需配方"));return
- }
- // 材料足够：先把原合成格里的东西还给玩家，再按配方从背包取一份材料放进格子。
- for slot in 0..9{
-  if let Some(st)=items[slot].take(){
-   if p.give_stack(h,st.clone()).is_err(){
-    items[slot]=Some(st);e.entity.items=items;
-    let _=p.action_bar(h,Text::literal("背包已满，无法取出合成格原有物品"));return
-   }
+ if filled==0{return} // no loss on insufficient ingredients
+ let mut inv=pool[9..].to_vec();
+ for st in pool[..9].iter().flatten(){
+  if !return_to_inventory(h,&mut inv,st.clone()){
+   let _=p.action_bar(h,Text::literal("背包空间不足，原材料未移动"));return
   }
  }
- e.entity.items=items.clone();
- let Some(mut inv2)=inventory_items(h,p)else{return};
- let have2=counts_from(&inv2,h,&[]);
- let Some(chosen)=solve_slots(&spec.slots,&have2)else{
-  let _=p.action_bar(h,Text::literal("材料不足，无法制作这个配方"));return
- };
- for (slot,id) in chosen.iter().enumerate(){
-  let Some(id)=id else{continue};
-  if !take_from_inventory(h,p,&mut inv2,id){
-   let _=p.action_bar(h,Text::literal("材料放入合成格失败"));return
+ // The menu owns its block-entity snapshot while the callback runs. Stage and
+ // validate the complete result; journal every inventory write, then publish
+ // the grid only after all inventory writes succeed.
+ if h.transaction(|h,_|{
+  for (i,(before,after)) in old_inv.iter().zip(&inv).enumerate(){
+   if before!=after{p.set_inventory_slot(h,i as u32,after.clone()).map_err(|_|())?;}
   }
-  let Some(key)=h.item_key(&Identifier::parse(id).unwrap_or_else(|_|Identifier::parse("minecraft:air").unwrap()))else{
-   items[..9].iter_mut().for_each(|s|*s=None);e.entity.items=items;return
-  };
-  let Some(stack)=ItemStack::new(key,1)else{return};
-  items[slot]=Some(stack);
- }
- // 只把材料放入合成格并清空计时状态；玩家确认点击成品槽/“制作”后才开始计时。
- items[PRODUCT]=None;
- e.entity.items=items;
+  Ok::<(),()>(())
+ }).is_err(){let _=p.action_bar(h,Text::literal("材料放入失败，操作已取消"));return}
+ e.entity.items[..9].clone_from_slice(&grid);
+ e.entity.items[PRODUCT]=None;
  let mut n=e.entity.nbt.clone();
- n.remove(&"mite_run_sig".into());n.remove(&"mite_elapsed".into());
- n.remove(&"mite_sig".into());n.remove(&"mite_done".into());n.remove(&"mite_auto_owner".into());
+ for key in ["mite_run_sig","mite_elapsed","mite_sig","mite_done","mite_auto_owner",OVER]{n.remove(&key.into());}
  e.entity.nbt=n;e.entity.data=vec![0];
- let _=p.action_bar(h,Text::literal("材料已放入合成格，请点击制作或成品槽确认"));
 }
 struct BenchMenu;
 #[mod_api::horizon_part]
 impl MenuPart for BenchMenu{
- fn menu_slot_rules(&self,_:&dyn Host,e:&mut MenuSlotRulesEvent<'_>){if e.slot==PRODUCT{e.may_place=false;}}
+ fn menu_slot_rules(&self,_:&dyn Host,e:&mut MenuSlotRulesEvent<'_>){if e.container==MenuContainer::Main&&e.slot==PRODUCT{e.may_place=false;}}
+ fn menu_slot_pickup(&self,h:&dyn Host,e:&mut MenuSlotPickupEvent<'_>){
+  if e.container!=MenuContainer::Main||e.slot!=PRODUCT{return}
+  // A preview is not a product. Guard all engine pickup routes, including swaps,
+  // double-click collection and shift-click, not only the normal click hook.
+  if let Some(pos)=e.context.pos{
+   if let Some(ent)=h.level(&h.dimension().to_string()).and_then(|l|h.block_entity(l,pos)){
+    if let Some(n)=mod_api::backend_of(h).and_then(|b|b.block_entity_data(ent)){
+     e.may_pickup=number(&n,"mite_done")!=0;
+    }
+   }
+  }
+ }
 }
 struct Bench;
 #[mod_api::horizon_part]
@@ -435,16 +488,18 @@ impl BlockPart for Bench{}
 impl BlockEntityPart for Bench {
  fn block_entity_ticks(&self,_:&dyn Host,e:&mut BlockEntityTicksEvent<'_>){e.ticks=true;}
  fn menu_button(&self,h:&mut dyn ServerHost,e:&mut MenuButtonEvent<'_>){
-  if (AUTOFILL_BASE..AUTOFILL_BASE+20000).contains(&e.context.id){
+  let button=e.context.id&!AUTOFILL_ALL_MASK;
+  if button>=AUTOFILL_BASE{
    let Some(p)=h.player(e.context.player)else{return};
-   autofill(h,p,e,e.context.id-AUTOFILL_BASE);
+   let all=e.context.id&AUTOFILL_ALL_MASK!=0;
+   autofill(h,p,e,button,all);
    return
   }
   if e.context.id!=START{return}
   let items=e.entity.items.clone();
   if items.len()!=10{return}
   let bar=e.entity.data.first().copied().unwrap_or(0);
-  if bar>0{return}
+  if bar>0||number(&e.entity.nbt,"mite_done")!=0||number(&e.entity.nbt,"mite_run_sig")!=0{return}
   let Some((_,sig))=resolve_recipe(h,e.entity.id(),&items[..9])else{return};
   let mut n=e.entity.nbt.clone();
   n.insert("mite_run_sig".into(),Tag::Long(sig));
@@ -526,10 +581,10 @@ impl BlockEntityPart for Bench {
   }else if let Some((r,sig))=resolve_recipe(h,e.entity.id(),&items[..9]){
    // 材料满足配方时立即把成品放进结果槽作为预览，玩家点击预览才开始计时。
    // 产物数量超过单格叠加上限时只预览第一叠，其余数量记入 OVER，完成后补发。
-   let mut parts=output_parts(h,&r.output);
-   let first=parts.first().cloned().unwrap_or_else(||r.output.clone());
-   let over=parts.drain(1..).map(|s|s.count()).sum::<u32>();
-   let preview_ok=items[PRODUCT].as_ref().is_some_and(|p|p.item().id(h)==first.item().id(h)&&p.count()==first.count());
+   let mut parts=output_parts(h,&r.output).into_iter();
+   let Some(first)=parts.next()else{return};
+   let over=parts.map(|s|s.count()).sum::<u32>();
+   let preview_ok=items[PRODUCT].as_ref()==Some(&first);
    if !preview_ok{items[PRODUCT]=Some(first.clone());}
    if over>0{n.insert(OVER.into(),Tag::Int(over as i32));}else{n.remove(&OVER.into());}
    if run_sig!=0 && run_sig==sig {
@@ -586,3 +641,4 @@ impl BlockEntityPart for Bench {
  }
 
 }
+

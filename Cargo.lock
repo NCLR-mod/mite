@@ -371,7 +371,7 @@ dependencies = [
 
 [[package]]
 name = "mite"
-version = "0.4.81"
+version = "0.4.82"
 dependencies = [
  "horizon-mod-api",
 ]

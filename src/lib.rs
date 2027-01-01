@@ -29,6 +29,7 @@ mod item_colors;
 mod survival;
 mod workbench;
 mod recipe_book;
+mod recipe_match;
 mod buckets;
 mod world_rules;
 mod health_hud;
@@ -56,7 +57,11 @@ impl Hooks for MitePort {
     fn screen_key_pressed_pre(&self,_:&dyn ClientHost,e:&mut ScreenKeyPressedPreEvent<'_>)->Flow{recipe_book::key_pressed_pre(e)}
     fn screen_char_typed_pre(&self,_:&dyn ClientHost,e:&mut ScreenCharTypedPreEvent<'_>)->Flow{recipe_book::char_typed_pre(e)}
     fn screen_closing(&self,_:&dyn ClientHost,_:&mut ScreenClosingEvent<'_>){recipe_book::screen_closing();}
-    fn client_resources_reloaded(&self,h:&mut dyn ClientHost,_:&mut ClientResourcesReloadedEvent){self.skins.reload(h);}
+    fn client_resources_reloaded(&self,h:&mut dyn ClientHost,_:&mut ClientResourcesReloadedEvent){self.skins.reload(h);recipe_book::invalidate();}
+    fn datapack_sync(&self,_:&mut dyn ServerHost,e:&mut DatapackSyncEvent<'_>){
+        if !e.recipe_types.iter().any(|x|x=="minecraft:crafting"){e.recipe_types.push("minecraft:crafting".to_owned());}
+    }
+    fn recipes_received(&self,_:&mut dyn ClientHost,_:&mut RecipesReceivedEvent<'_>){recipe_book::invalidate();}
     fn render_living_pre(&self,_:&dyn ClientHost,e:&mut RenderLivingPreEvent)->Flow{
         // 隐身潜伏者：按原版完全隐形，不画模型、名字、阴影或发光轮廓。
         if e.entity.kind=="mite:invisible_stalker"{e.cancelled=true;return Flow::Cancel}
@@ -209,6 +214,7 @@ impl Hooks for MitePort {
     fn config_reloading(&self,_:HostSide<'_>,e:&mut ConfigReloadingEvent<'_>){self.events.config(e.config);}
     fn tags_updated(&self,side:HostSide<'_>,_:&mut TagsUpdatedEvent){
         if matches!(side,HostSide::Server(_)){disassembly::reset();}
+        recipe_book::invalidate();
     }
     fn register_client_commands(&self,_:&mut dyn ClientHost,e:&mut RegisterClientCommandsEvent<'_>){
         e.commands.push(Command::new("mitefps"));

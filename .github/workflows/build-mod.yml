@@ -27,6 +27,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
+      - name: Test recipe placement matcher
+        run: |
+          rustc --edition=2024 --test src/recipe_match.rs -o "$RUNNER_TEMP/mite-recipe-tests"
+          "$RUNNER_TEMP/mite-recipe-tests"
+
       - name: Clone NCLR
         run: |
           set -euxo pipefail
@@ -126,3 +131,4 @@ jobs:
             dist/SHA512SUMS \
             dist/"$MOD_ID-$MOD_VERSION-hmod.zip" \
             dist/"$MOD_ID-$MOD_VERSION.wasm"
+

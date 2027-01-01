@@ -1,20 +1,23 @@
 use mod_api::*;
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Mutex;
+use crate::recipe_match::centered;
 
 struct BookEntry {
     result: ItemKey,
+    button: i32,
     result_id: String,
     name: String,
     slots: [Option<Vec<String>>; 9],
     rank: i32,
-    cat: u8, // 1 装备, 2 建筑, 3 杂项
+    cat: u8, // 1 装备, 2 建筑, 3 杂项, 4 红石
 }
 
-/// 服务端和客户端共用的配方条目：索引顺序必须完全一致，
-/// 这样客户端点选配方时只需把条目下标传给服务端。
+/// 稳定配方标识跨客户端/服务端，不能使用各自配方数组的下标。
 #[derive(Clone)]
 pub struct RecipeSpec {
+    pub recipe_id: String,
+    pub button: i32,
     pub result_id: String,
     pub slots: [Option<Vec<String>>; 9],
     pub rank: i32,
@@ -36,6 +39,7 @@ struct Book {
     query: String,
     searching: bool,
     selected: Option<usize>,
+    last_menu_state: Option<i32>,
 }
 static BOOK: Mutex<Book> = Mutex::new(Book {
     open: true,
@@ -49,10 +53,11 @@ static BOOK: Mutex<Book> = Mutex::new(Book {
     dirty: true,
     tab: 0,
     page: 0,
-    filtering: true,
+    filtering: false,
     query: String::new(),
     searching: false,
     selected: None,
+    last_menu_state: None,
 });
 const PAGE_SIZE: usize = 20;
 const BOOK_W: f32 = 147.0;
@@ -69,14 +74,13 @@ fn normalize(id: &str) -> String {
 
 pub fn reset() {
     if let Ok(mut b) = BOOK.lock() {
-        b.open = true;
         b.tab = 0;
         b.page = 0;
-        b.filtering = true;
         b.query.clear();
         b.searching = false;
         b.selected = None;
         b.dirty = true;
+        b.last_menu_state=None;
     }
 }
 
@@ -85,8 +89,14 @@ fn item_g<H: Host + ?Sized>(h: &H, id: &str) -> Option<ItemKey> {
     h.item_key(&Identifier::parse(&id).ok()?)
 }
 
-/// 模组工具配方 + 原版可合成配方，客户端和服务端按同一顺序生成。
-pub fn specs<H: Host + ?Sized>(h: &H) -> Vec<RecipeSpec> {
+/// 31 位按钮 id 中留一位表示 Shift 批量填料。发生哈希冲突时服务端拒绝，
+/// 不会因为两端列表顺序不同而把其他配方材料放入格子。
+pub fn button_id(recipe_id: &str) -> i32 {
+    let hash=recipe_id.bytes().fold(0x811c9dc5u32,|h,b|(h^u32::from(b)).wrapping_mul(0x01000193));
+    crate::workbench::AUTOFILL_BASE+(hash % (0x4000_0000-crate::workbench::AUTOFILL_BASE as u32)) as i32
+}
+/// 模组工具配方 + 当前实际生效的原版配方，稳定标识供服务端校验。
+pub fn specs(h: &dyn Host) -> Vec<RecipeSpec> {
     let mut out = Vec::new();
     for r in crate::workbench::tool_recipes_all() {
         let mut slots: [Option<Vec<String>>; 9] = std::array::from_fn(|_| None);
@@ -100,17 +110,22 @@ pub fn specs<H: Host + ?Sized>(h: &H) -> Vec<RecipeSpec> {
                 slots[i] = Some(cands);
             }
         }
-        out.push(RecipeSpec { result_id: r.result, slots, rank: r.rank, cat: 1 });
+        if item_g(h,&r.result).is_none()||slots.iter().flatten().any(|ids|!ids.iter().any(|id|item_g(h,id).is_some())){continue}
+        let recipe_id=format!("tool:{}",r.result);
+        out.push(RecipeSpec { button:button_id(&recipe_id),recipe_id,result_id: r.result, slots:centered(slots), rank: r.rank, cat: 1 });
     }
     let tool_ids: HashSet<String> = out.iter().map(|e| e.result_id.clone()).collect();
     for r in h.recipes_of_type("minecraft:crafting").iter() {
         if r.ingredients.is_empty() || r.ingredients.len() > 9 { continue; }
-        let Some(result_id) = vanilla_result_id(r) else { continue };
-        if result_id == "minecraft:air" || tool_ids.contains(&result_id) { continue; }
+        let Some(result_id) = r.results.first().map(|s|s.item().id(h)) else { continue };
+        if result_id == "minecraft:air" || tool_ids.contains(&result_id)
+            || !matches!(r.id.split(':').next(),Some("minecraft"|"mite"))
+            || !matches!(result_id.split(':').next(),Some("minecraft"|"mite")) { continue; }
         if item_g(h, &result_id).is_none() { continue; }
         let mut cells: Vec<Vec<String>> = Vec::new();
         let mut valid = true;
         for ing in r.ingredients.iter() {
+            if ing.custom.is_some()||ing.children.is_some()||ing.rule.is_some(){valid=false;break}
             let mut cand: Vec<String> = if !ing.order.is_empty() {
                 ing.order.iter().map(|s| normalize(s)).collect()
             } else {
@@ -138,14 +153,25 @@ pub fn specs<H: Host + ?Sized>(h: &H) -> Vec<RecipeSpec> {
         } else {
             for (i, cell) in cells.iter().take(9).enumerate() { slots[i] = Some(cell.clone()); }
         }
-        out.push(RecipeSpec { result_id, slots, rank: 0, cat });
+        // For shaped patterns preserve the game's parsed ingredient order.
+        if let Some(pattern)=r.json.get("pattern").and_then(|v|v.as_array()){
+            let n=pattern.iter().filter_map(|row|row.as_str()).flat_map(|row|row.chars()).filter(|c|*c!=' ').count();
+            if n!=cells.len(){continue}
+            slots=centered(slots);
+        }
+        let recipe_id=r.id.clone();
+        out.push(RecipeSpec {button:button_id(&recipe_id),recipe_id,result_id,slots,rank:0,cat});
     }
+    out.sort_by(|a,b|a.recipe_id.cmp(&b.recipe_id));
     out
 }
 
 fn translated_name(h: &dyn ClientHost, id: &str) -> String {
     let (ns, path) = id.split_once(':').unwrap_or(("minecraft", id));
-    h.translate(&format!("item.{ns}.{path}")).unwrap_or_default()
+    let key=format!("item.{ns}.{path}");
+    h.translate(&key).filter(|n|n!=&key).or_else(||{
+        let key=format!("block.{ns}.{path}");h.translate(&key).filter(|n|n!=&key)
+    }).unwrap_or_else(||id.to_owned())
 }
 
 fn load_all(h: &dyn ClientHost, b: &mut Book) {
@@ -156,6 +182,7 @@ fn load_all(h: &dyn ClientHost, b: &mut Book) {
         let name = translated_name(h, &spec.result_id).to_lowercase();
         b.entries.push(BookEntry {
             result,
+            button:spec.button,
             result_id: spec.result_id,
             name,
             slots: spec.slots,
@@ -172,7 +199,7 @@ fn category_from_json(r: &Recipe, result_id: &str) -> u8 {
         match c {
             "equipment" => return 1,
             "building" | "colored" | "building_blocks" => return 2,
-            "redstone" => return 3,
+            "redstone" => return 4,
             "misc" => return 3,
             _ => {}
         }
@@ -189,92 +216,51 @@ fn category_from_json(r: &Recipe, result_id: &str) -> u8 {
     3
 }
 
-fn vanilla_result_id(r: &Recipe) -> Option<String> {
-    let v = r.json.get("result")?;
-    if let Some(s) = v.as_str() {
-        return Some(normalize(s));
-    }
-    v.get("id").and_then(|x| x.as_str()).map(normalize)
+fn bench_menu(h:&dyn ClientHost)->Option<MenuRef>{
+    let m=h.screen_menu()?;
+    let kind=m.kind(h)??;
+    (crate::workbench::bench_rank(&kind)>0).then_some(m)
 }
-
 fn read_counts(h: &dyn ClientHost) -> BTreeMap<String, u32> {
     let mut counts = BTreeMap::new();
-    let Some(player) = h.local_player() else { return counts };
-    if let Some(backend) = mod_api::backend_of(h)
-        && let Some(inv) = backend.player_inventory(player)
-    {
-        for s in inv {
-            let raw = s.item().id(h);
-            if raw.is_empty() { continue; }
-            let id = normalize(&raw);
-            *counts.entry(id).or_insert(0) += s.count().max(1);
+    // Menu slots 0..8 are the crafting grid; slot 9 is the result (never an ingredient).
+    // The following 36 slots are the actual player inventory; no armor/offhand.
+    let Some(m)=bench_menu(h)else{return counts};
+    let total=m.slot_count(h).unwrap_or(0).min(46);
+    for i in 0..total{
+        if i==9{continue}
+        if let Some(Some(s))=m.slot(h,i){
+            let id=s.item().id(h);
+            if s.count()>0&&!id.is_empty(){*counts.entry(normalize(&id)).or_insert(0)+=s.count();}
         }
     }
     counts
 }
-
 pub fn tick(h: &dyn ClientHost) {
-    let Some(player) = h.local_player() else {
-        if let Ok(mut b) = BOOK.lock() {
-            b.in_world = false;
-            b.counts.clear();
-        }
-        return;
-    };
-    let counts = read_counts(h);
-    if let Ok(mut b) = BOOK.lock() {
-        if !b.in_world {
-            b.in_world = true;
-            b.mod_loaded = false;
-            b.vanilla_loaded = false;
-            b.entries.clear();
-            b.visible.clear();
-            b.dirty = true;
-        }
-        let before = b.entries.len();
-        if !b.mod_loaded || !b.vanilla_loaded { load_all(h, &mut b); }
-        if b.entries.len() != before { b.dirty = true; }
-        if b.counts != counts { b.counts = counts; b.dirty = true; }
+    let in_world=h.local_player().is_some();
+    let Ok(mut b)=BOOK.lock()else{return};
+    if !in_world{
+        b.in_world=false;b.entries.clear();b.counts.clear();b.visible.clear();b.mod_loaded=false;b.vanilla_loaded=false;b.dirty=true;
+        return
+    }
+    if !b.in_world{b.in_world=true;b.mod_loaded=false;b.vanilla_loaded=false;b.dirty=true;}
+    if !b.open{return}
+    let Some(menu)=bench_menu(h)else{b.last_menu_state=None;return};
+    if !b.mod_loaded||!b.vanilla_loaded{load_all(h,&mut b);b.selected=None;b.dirty=true;}
+    let state=menu.state_id(h);
+    if state.is_none()||state!=b.last_menu_state||b.dirty{
+        let counts=read_counts(h);
+        if b.counts!=counts{b.counts=counts;b.dirty=true;}
+        b.last_menu_state=state;
     }
 }
-
-fn can_craft_rec(reqs: &[&Vec<String>], idx: usize, inv: &mut BTreeMap<String, u32>, budget: &mut u32) -> bool {
-    if idx >= reqs.len() { return true; }
-    if *budget == 0 { return false; }
-    *budget -= 1;
-    for c in reqs[idx] {
-        if let Some(n) = inv.get_mut(c)
-            && *n > 0
-        {
-            *n -= 1;
-            let ok = can_craft_rec(reqs, idx + 1, inv, budget);
-            *inv.get_mut(c).unwrap() += 1;
-            if ok { return true; }
-        }
-    }
-    false
+pub fn invalidate(){
+    if let Ok(mut b)=BOOK.lock(){b.mod_loaded=false;b.vanilla_loaded=false;b.selected=None;b.last_menu_state=None;b.dirty=true;}
 }
 
-fn can_craft(slots: &[Option<Vec<String>>; 9], counts: &BTreeMap<String, u32>) -> bool {
-    let mut reqs: Vec<&Vec<String>> = slots.iter().filter_map(|s| s.as_ref()).collect();
-    if reqs.is_empty() { return false; }
-    reqs.sort_by_key(|c| c.iter().filter(|id| counts.get(*id).copied().unwrap_or(0) > 0).count());
-    if reqs.first().is_some_and(|c| c.iter().all(|id| counts.get(id).copied().unwrap_or(0) == 0)) {
-        return false;
-    }
-    let mut inv = counts.clone();
-    let mut budget = 400u32;
-    can_craft_rec(&reqs, 0, &mut inv, &mut budget)
-}
-
-/// 预计可合成：只需背包里有配方用到的任意一种材料（例如带着远古金属锭，
-/// 所有需要远古金属锭的配方都会进入列表，缺的其他材料可点开预览）。
-fn related_to_inventory(slots: &[Option<Vec<String>>; 9], counts: &BTreeMap<String, u32>) -> bool {
-    slots.iter().any(|cell| {
-        cell.as_ref().is_some_and(|cands| {
-            cands.iter().any(|id| counts.get(id).copied().unwrap_or(0) > 0)
-        })
-    })
+pub use crate::recipe_match::solve_slots;
+fn can_craft(slots:&[Option<Vec<String>>;9],counts:&BTreeMap<String,u32>)->bool{
+    solve_slots(slots,counts).is_some()
 }
 
 fn rebuild_visible(b: &mut Book, rank: i32) {
@@ -292,11 +278,11 @@ fn rebuild_visible(b: &mut Book, rank: i32) {
         let ok = can_craft(&entry.slots, &b.counts);
         if ok {
             craftable.push((idx, true));
-        } else if !b.filtering && related_to_inventory(&entry.slots, &b.counts) {
+        } else if !b.filtering {
             expected.push((idx, false));
         }
     }
-    // 预计可合成模式下，材料已经齐全的配方永远排在前面。
+    // 原版筛选：开启仅可合成，关闭则列出本等级工作台全部配方。
     b.visible.extend(craftable);
     b.visible.extend(expected);
     b.visible_rank = rank;
@@ -310,10 +296,10 @@ fn book_button(x: f32, y: f32) -> [f32; 4] {
 pub fn draw(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
     let [x, y] = e.origin;
     let mut b = match BOOK.lock() { Ok(b) => b, Err(_) => return };
-    load_all(h, &mut b);
-    if b.open {
-        let counts = read_counts(h);
-        if b.counts != counts { b.counts = counts; b.dirty = true; }
+    if b.open{
+        if !b.mod_loaded||!b.vanilla_loaded{load_all(h,&mut b);b.selected=None;b.dirty=true;}
+        // 首帧/分类变化同步一次，平时 tick 维护，避免每帧遍历 45 个槽。
+        if b.dirty{let counts=read_counts(h);if b.counts!=counts{b.counts=counts;}}
     }
     // 原版合成台的配方书按钮（书图标，位于合成格左侧）。
     let [bx, by, bw, bh] = book_button(x, y);
@@ -353,13 +339,14 @@ pub fn draw(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
         }
     }
     // 左侧分类页签。
-    let icons: [&[&str]; 4] = [
+    let icons: [&[&str]; 5] = [
         &["minecraft:compass"],
         &["minecraft:iron_axe", "minecraft:iron_sword"],
         &["minecraft:bricks"],
         &["minecraft:apple", "minecraft:lava_bucket"],
+        &["minecraft:redstone"],
     ];
-    for i in 0..4usize {
+    for i in 0..5usize {
         let tx = x0 - 30.;
         let ty = y + 3. + 27. * i as f32;
         let selected = b.tab == i;
@@ -377,8 +364,8 @@ pub fn draw(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
             _ => {}
         }
     }
-    // 过滤模式标签：可合成配方 / 预计可合成配方。
-    let mode = if b.filtering { "可合成配方" } else { "预计可合成配方" };
+    // 过滤模式标签：可合成配方 / 全部配方。
+    let mode = if b.filtering { "可合成配方" } else { "全部配方" };
     e.draw.text(mode, [x0 + 25., y + 1.], if b.filtering { 0xff2f6b2f } else { 0xff9a5a1e }, false);
     let fx = x0 + 110.;
     let fy = y + 12.;
@@ -399,11 +386,11 @@ pub fn draw(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
     if b.visible.is_empty() {
         let none = h.translate("mite.recipe_book.empty").unwrap_or_else(|| "暂无可制作配方".to_owned());
         let text = if !b.query.is_empty() {
-            if b.filtering { "没有匹配的可合成配方".to_owned() } else { "没有匹配的预计可合成配方".to_owned() }
+            if b.filtering { "没有匹配的可合成配方".to_owned() } else { "没有匹配的配方".to_owned() }
         } else if b.filtering {
             none
         } else {
-            "背包材料暂无相关配方".to_owned()
+            "暂无可用配方".to_owned()
         };
         e.draw.text(&text, [x0 + 12., y + 72.], 0xff404040, false);
     } else {
@@ -443,16 +430,15 @@ pub fn draw(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
     }
 }
 
-pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
+pub fn click(h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
     let [x, y] = e.at;
     let mut b = BOOK.lock().ok()?;
-    // 书按钮开关：重新打开时回到“仅显示可制作配方”默认状态。
+    // 配方书开关保留上次筛选状态。
     if (5.0..25.0).contains(&x) && (49.0..67.0).contains(&y) {
         b.open = !b.open;
         if b.open {
             b.tab = 0;
             b.page = 0;
-            b.filtering = true;
             b.query.clear();
             b.searching = false;
             b.selected = None;
@@ -480,7 +466,7 @@ pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
     }
     b.searching = false;
     // 分类页签。
-    for i in 0..4usize {
+    for i in 0..5usize {
         let ty = 3. + 27. * i as f32;
         if (x0 - 32.0..x0 + 5.0).contains(&x) && (ty..ty + 27.0).contains(&y) {
             b.tab = i;
@@ -490,7 +476,7 @@ pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
             return Some(330);
         }
     }
-    // 切换 可合成配方 / 预计可合成配方。
+    // 切换 可合成配方 / 全部配方。
     if (x0 + 110.0..x0 + 136.0).contains(&x) && (12.0..28.0).contains(&y) {
         b.filtering = !b.filtering;
         b.page = 0;
@@ -513,7 +499,7 @@ pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
         }
     }
     // 配方格：材料不足时点击在合成格里显示所需材料预览；
-    // 材料足够时由服务端直接把材料放进合成格并自动开始制作。
+    // 材料足够时由服务端放置真实材料；保留贝爷点击成品后计时的玩法。
     let pages = b.visible.len().div_ceil(PAGE_SIZE).max(1);
     let page = b.page.min(pages - 1);
     for (i, (idx, craftable)) in b.visible.iter().skip(page * PAGE_SIZE).take(PAGE_SIZE).enumerate() {
@@ -523,7 +509,9 @@ pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
             let idx = *idx;
             let craftable = *craftable;
             b.selected = if craftable { None } else { Some(idx) };
-            return Some(crate::workbench::AUTOFILL_BASE + idx as i32);
+            let button=b.entries[idx].button;
+            let all=h.is_key_down("key.keyboard.left.shift")||h.is_key_down("key.keyboard.right.shift");
+            return Some(if all{button|crate::workbench::AUTOFILL_ALL_MASK}else{button});
         }
     }
     None
@@ -532,28 +520,38 @@ pub fn click(_h: &dyn ClientHost, e: &mut ScreenClickEvent<'_>) -> Option<i32> {
 /// 材料不足时，把选中配方所需的材料以预览图标画在合成格上（不写入真实槽位）。
 pub fn draw_preview(h: &dyn ClientHost, e: &mut ScreenDrawEvent<'_>) {
     let bar = e.data.first().copied().unwrap_or(0);
-    let preview = {
+    let (preview,result) = {
         let mut b = match BOOK.lock() { Ok(b) => b, Err(_) => return };
         if bar > 0 { b.selected = None; return; }
         let Some(idx) = b.selected else { return };
         let Some(entry) = b.entries.get(idx) else { b.selected = None; return };
-        let mut out: [Option<String>; 9] = std::array::from_fn(|_| None);
+        let mut left=b.counts.clone();
+        let mut out: [Option<(String,bool)>; 9] = std::array::from_fn(|_| None);
         for (i, cell) in entry.slots.iter().enumerate() {
             if let Some(cands) = cell {
-                out[i] = Some(cands.iter()
-                    .find(|id| b.counts.get(*id).copied().unwrap_or(0) > 0)
-                    .unwrap_or(&cands[0]).clone());
+                if let Some(id)=cands.iter().find(|id|left.get(*id).copied().unwrap_or(0)>0){
+                    *left.get_mut(id).unwrap()-=1;
+                    out[i]=Some((id.clone(),false));
+                }else if let Some(id)=cands.first(){out[i]=Some((id.clone(),true));}
             }
         }
-        out
+        (out,entry.result)
     };
     let [x, y] = e.origin;
-    for (i, id) in preview.iter().enumerate() {
-        let Some(id) = id else { continue };
+    let Some(menu)=bench_menu(h)else{return};
+    for (i, cell) in preview.iter().enumerate() {
+        let Some((id,missing)) = cell else { continue };
         let Some(it) = item(h, id) else { continue };
         let sx = x + 30. + 18. * (i % 3) as f32 + 1.;
         let sy = y + 17. + 18. * (i / 3) as f32 + 1.;
+        // Native slots are drawn afterwards. Don't paint a ghost over a real input stack.
+        if menu.slot(h,i).flatten().is_some(){continue}
+        e.draw.fill([sx,sy,16.,16.],if *missing{0x88aa3333}else{0x44555555});
         e.draw.item(it, [sx, sy], 16.);
+    }
+    if menu.slot(h,9).flatten().is_none(){
+        e.draw.fill([x+124.,y+35.,16.,16.],0x44555555);
+        e.draw.item(result,[x+124.,y+35.],16.);
     }
 }
 
@@ -605,6 +603,7 @@ pub fn char_typed_pre(e: &mut ScreenCharTypedPreEvent<'_>) -> Flow {
 pub fn screen_closing() {
     if let Ok(mut b) = BOOK.lock() {
         b.searching = false;
-        b.open = false;
+        b.last_menu_state=None;
     }
 }
+
