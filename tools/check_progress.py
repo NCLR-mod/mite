@@ -6,13 +6,13 @@ root = Path(__file__).resolve().parents[1] / "pack"
 data = root / "data" / "mite"
 directory = data / "advancement" / "progress"
 nodes = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in directory.glob("*.json")}
-assert len(nodes) == 28, "missing or unexpected progression entries"
+assert len(nodes) == 32, "missing or unexpected progression entries"
 assert "root" in nodes and "parent" not in nodes["root"]
-assert set(["vibranium_ingot", "vibranium_armor", "vibranium_anvil", "vibranium_furnace"]) <= nodes.keys()
+assert set(["vibranium_ingot", "vibranium_armor", "vibranium_anvil", "vibranium_furnace", "mithril_armor", "adamantium_armor", "plant_doctor", "wool_trade"]) <= nodes.keys()
 items = {"mite:" + p.stem for folder in ("item", "block") for p in (data / "horizon" / folder).glob("*.json")}
 entities = {"mite:" + p.stem for p in (data / "horizon" / "entity_type").glob("*.json")}
 prefix = "mite:progress/"
-triggers = {"minecraft:tick", "minecraft:inventory_changed", "minecraft:changed_dimension", "minecraft:player_killed_entity"}
+triggers = {"minecraft:tick", "minecraft:inventory_changed", "minecraft:changed_dimension", "minecraft:player_killed_entity", "minecraft:impossible"}
 
 def item(value):
     assert isinstance(value, str) and (value.startswith("minecraft:") or value in items), value
@@ -40,7 +40,9 @@ for key, obj in nodes.items():
         trigger = criterion["trigger"]
         assert trigger in triggers, trigger
         conditions = criterion.get("conditions", {})
-        if trigger == "minecraft:inventory_changed":
+        if trigger == "minecraft:impossible":
+            assert key in {"plant_doctor", "wool_trade"} and not conditions
+        elif trigger == "minecraft:inventory_changed":
             for predicate in conditions["items"]:
                 item(predicate["items"])
         elif trigger == "minecraft:tick" and key != "root":
@@ -62,3 +64,4 @@ for key, obj in nodes.items():
 assert nodes["vibranium_armor"]["criteria"]["wear"]["trigger"] == "minecraft:tick"
 assert nodes["vibranium_armor"]["criteria"]["wear"]["conditions"]["player"][0]["predicate"]["equipment"]["chest"]["items"] == "mite:vibranium_chestplate"
 print(f"Validated {len(nodes)} MITE advancement entries and their registry references.")
+

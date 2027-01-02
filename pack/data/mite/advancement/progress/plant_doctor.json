@@ -1,0 +1,28 @@
+{
+  "parent": "mite:progress/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone_meal"
+    },
+    "title": {
+      "text": "植物医生"
+    },
+    "description": {
+      "text": "用骨粉治愈真实枯病作物，而不是普通催熟。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cure": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "cure"
+    ]
+  ]
+}

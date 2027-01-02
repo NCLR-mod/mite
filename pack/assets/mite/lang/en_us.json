@@ -318,5 +318,14 @@
   "block.mite.furnace_hardened_clay": "Hardened Clay Oven",
   "block.mite.furnace_sandstone": "Sandstone Oven",
   "block.mite.furnace_cobblestone": "Cobblestone Furnace",
-  "block.mite.furnace_obsidian": "Obsidian Furnace"
+  "block.mite.furnace_obsidian": "Obsidian Furnace",
+  "item.mite.mithril_helmet": "Mithril Helmet",
+  "item.mite.mithril_chestplate": "Mithril Chestplate",
+  "item.mite.mithril_leggings": "Mithril Leggings",
+  "item.mite.mithril_boots": "Mithril Boots",
+  "item.mite.adamantium_helmet": "Adamantium Helmet",
+  "item.mite.adamantium_chestplate": "Adamantium Chestplate",
+  "item.mite.adamantium_leggings": "Adamantium Leggings",
+  "item.mite.adamantium_boots": "Adamantium Boots",
+  "item.mite.emerald_shard": "Emerald Shard"
 }

@@ -1,0 +1,28 @@
+{
+  "parent": "mite:progress/root",
+  "display": {
+    "icon": {
+      "id": "mite:emerald_shard"
+    },
+    "title": {
+      "text": "羊毛商人"
+    },
+    "description": {
+      "text": "通过牧羊人的羊毛报价获得绿宝石碎片。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trade": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trade"
+    ]
+  ]
+}

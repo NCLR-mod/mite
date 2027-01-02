@@ -5,7 +5,7 @@ pub const VALUES:[f32;7]=[0.1,0.5,0.5,0.5,0.25,0.15,1.0];
 pub fn trunk(k:&str)->bool{k.ends_with("_chestplate")||k.ends_with("_leggings")}
 pub fn solid(k:&str)->bool{
  ["minecraft:iron_","minecraft:copper_","mite:iron_","mite:copper_",
-   "mite:silver_","mite:ancient_metal_"].into_iter().any(|s|k.starts_with(s))&&!k.contains("chainmail")
+   "mite:silver_","mite:ancient_metal_","mite:mithril_","mite:adamantium_"].into_iter().any(|s|k.starts_with(s))&&!k.contains("chainmail")
 }
 pub fn protected(k:&str)->bool{
  matches!(k,"minecraft:protection"|"minecraft:fire_protection"|"minecraft:blast_protection"|"minecraft:projectile_protection"|
@@ -50,6 +50,8 @@ mod tests{
   assert_eq!(info("mite:ancient_metal_chainmail_leggings",2),Some((54,9)));
   assert_eq!(info("mite:ancient_metal_chainmail_leggings",3),None);
   assert!(solid("mite:ancient_metal_leggings"));
+  assert!(solid("mite:mithril_chestplate"));assert!(solid("mite:adamantium_boots"));
+  assert_eq!(info("mite:mithril_helmet",0),Some((63,12)));assert_eq!(info("mite:adamantium_chestplate",1),Some((100,15)));
   for k in ["mite:vibranium_boots","minecraft:golden_leggings","mite:ancient_metal_chainmail_leggings"]{assert!(!solid(k));}
  }
  #[test]fn weighted_gain_and_exclusive_protections(){
@@ -67,3 +69,4 @@ mod tests{
   assert_eq!(p.add(900,7,3,5),None);
  }
 }
+

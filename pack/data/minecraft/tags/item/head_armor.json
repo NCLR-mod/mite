@@ -3,6 +3,8 @@
   "values": [
     "mite:rusted_iron_helmet",
     "mite:ancient_metal_chainmail_helmet",
-    "mite:ancient_metal_helmet"
+    "mite:ancient_metal_helmet",
+    "mite:mithril_helmet",
+    "mite:adamantium_helmet"
   ]
 }

@@ -30,6 +30,12 @@ fn tool(id:&str)->Option<(usize,u32,u32)>{
     let (ns,short)=id.split_once(':')?;
     if ns!="minecraft"&&ns!="mite"{return None}
     if ns=="mite"{
+        for (prefix,rank,factor) in [("mithril_",3,64),("adamantium_",4,128)]{
+            if let Some(part)=short.strip_prefix(prefix){
+                let n=match part{"helmet"=>5,"chestplate"=>8,"leggings"=>7,"boots"=>4,_=>0};
+                if n>0{return Some((rank,n*2,n*factor))}
+            }
+        }
         let armor=short.strip_prefix("ancient_metal_chainmail_").map(|part|(part,16,true))
             .or_else(||short.strip_prefix("ancient_metal_").map(|part|(part,32,false)));
         if let Some((suffix,factor,chain))=armor{
@@ -431,3 +437,4 @@ pub fn container_click(h:&mut dyn ServerHost,e:&mut ContainerClickEvent<'_>)->Fl
   e.cancelled=true;Flow::Cancel
  }
 }
+

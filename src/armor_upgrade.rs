@@ -51,7 +51,7 @@ pub fn register(r:&mut dyn Registrar){
  // substitutes use the closest original material progression.
  let sets=[
     ("minecraft", &["leather","copper","golden","chainmail","iron","diamond","netherite"][..]),
-    ("mite", &["rusted_iron","ancient_metal_chainmail","ancient_metal","vibranium","iron","copper"][..]),
+    ("mite", &["rusted_iron","ancient_metal_chainmail","ancient_metal","vibranium","iron","copper","mithril","adamantium"][..]),
  ];
  for (ns,sets) in sets {
     for material in sets {for (_,part) in ARMOR {
@@ -189,3 +189,4 @@ pub fn clear(dim:&str){
  if let Ok(mut m)=PLAYERS.lock(){m.retain(|_,x|x.dim!=dim);}
  if let Ok(mut m)=UNDEAD.lock(){m.retain(|(k,_)|k!=dim);}
 }
+

@@ -3,6 +3,8 @@
   "values": [
     "mite:rusted_iron_chestplate",
     "mite:ancient_metal_chainmail_chestplate",
-    "mite:ancient_metal_chestplate"
+    "mite:ancient_metal_chestplate",
+    "mite:mithril_chestplate",
+    "mite:adamantium_chestplate"
   ]
 }

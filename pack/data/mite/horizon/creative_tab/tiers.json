@@ -127,6 +127,14 @@
     "mite:vibranium_chestplate",
     "mite:vibranium_leggings",
     "mite:vibranium_boots",
-    "mite:anvil_vibranium"
+    "mite:anvil_vibranium",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ]
 }

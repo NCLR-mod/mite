@@ -1,0 +1,52 @@
+{
+  "parent": "mite:progress/adamantium_ingot",
+  "display": {
+    "icon": {
+      "id": "mite:adamantium_chestplate"
+    },
+    "title": {
+      "text": "艾德曼战甲"
+    },
+    "description": {
+      "text": "同时穿戴全套艾德曼护甲。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wear": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "mite:adamantium_helmet"
+                },
+                "chest": {
+                  "items": "mite:adamantium_chestplate"
+                },
+                "legs": {
+                  "items": "mite:adamantium_leggings"
+                },
+                "feet": {
+                  "items": "mite:adamantium_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wear"
+    ]
+  ]
+}

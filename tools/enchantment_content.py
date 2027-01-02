@@ -79,7 +79,7 @@ thorns={'minecraft:post_attack':[{'enchanted':'victim','affected':'attacker',
 modrow('vibranium_thorns','荆棘','Thorns',vibr(chests),'chest',5,2,15,thorns,False)
 # R196 Material.isMetal && !isChainMail (gold and vibranium are
 # false in that code, despite their names). Keep NCLR-only analogues small.
-solid_prefix=('minecraft:iron_','minecraft:copper_','mite:iron_','mite:copper_','mite:silver_','mite:ancient_metal_')
+solid_prefix=('minecraft:iron_','minecraft:copper_','mite:iron_','mite:copper_','mite:silver_','mite:ancient_metal_','mite:mithril_','mite:adamantium_')
 solid_armor=[i for i in chests+legs+boots+[i.replace('_chestplate','_helmet') for i in chests]
              if i.startswith(solid_prefix) and 'chainmail' not in i]
 unbreaking={'minecraft:item_damage':[{'effect':{'type':'minecraft:remove_binomial',

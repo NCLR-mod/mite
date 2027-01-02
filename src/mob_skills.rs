@@ -87,6 +87,7 @@ impl Skills{
                 ((day_now()>196 && attacker.tags(h).unwrap_or_default().iter().any(|t|t=="mite_fire_arrow")) ||
                  (attacker.fire_ticks(h).unwrap_or(0)>0 && roll%3==0));
             apply_bite(h,l,player,&id,roll,hit.arrow,fire_arrow);
+            crate::nether_restore::melee(h,l,&id,roll,hit.arrow);
             crate::extra_mobs::hit(h,l,attacker,&id,roll,hit.damage);
         }
     }
@@ -510,3 +511,4 @@ fn bone_lord(h:&mut dyn ServerHost,level:LevelRef,ent:EntityRef,l:LivingRef,at:[
         break
     }
 }
+

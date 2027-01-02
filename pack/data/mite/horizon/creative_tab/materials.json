@@ -35,6 +35,7 @@
     "mite:diamond_chunk",
     "mite:block_vibranium",
     "mite:block_adamantium",
-    "minecraft:redstone_block"
+    "minecraft:redstone_block",
+    "mite:emerald_shard"
   ]
 }

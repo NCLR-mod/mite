@@ -116,7 +116,7 @@ impl Events{
                     };
                     format!("第 {d} 天 · 黄昏预告：{detail}")
                 }else{
-                    let detail=match m{Moon::Blood=>if hr==0{"暴风雨来临，今晚不能用床跳夜。"}else{"血月升起，变种敌怪刷得更多，露天作物容易停长。"},Moon::Harvest=>"夜空将转为橙金色。",Moon::Blue=>"今晚地面少刷敌怪，动物更容易出现。",Moon::Dog=>"月亮周围将出现光环，预告蓝月。",_=>""};
+                    let detail=match m{Moon::Blood=>if hr==0{"暴风雨来临，今晚不能用床跳夜。"}else{"血月升起，变种敌怪刷得更多，露天作物可能感染枯病。"},Moon::Harvest=>"夜空将转为橙金色。",Moon::Blue=>"今晚地面少刷敌怪，动物更容易出现。",Moon::Dog=>"月亮周围将出现光环，预告蓝月。",_=>""};
                     format!("第 {d} 天 · {}：{detail}",m.label())
                 };
                 let _=p.action_bar(h,Text::literal(text));
@@ -202,15 +202,7 @@ impl Events{
         }
     }
     pub fn crop(&self,h:&mut dyn LevelRandomHost,e:&mut CropGrowPreEvent<'_>){
-        if self.active()!=Moon::Blood||!matches!(e.dimension,LevelDimension::Overworld){return}
-        if !matches!(*e.result,TriState::Default){return}
-        let Some(k)=h.state_string(e.state)else{return};
-        if !matches!(k.split('[').next(),Some("minecraft:wheat"|"minecraft:carrots"|"minecraft:potatoes"|"minecraft:beetroots")){return}
-        if h.brightness(LightLayer::Sky,[e.pos.x,e.pos.y,e.pos.z])<15{return}
-        if let Some(mut rng)=h.random(){
-            if rng.next_int_bound(4)==Ok(0){*e.result=TriState::False;}
-            let _=h.set_random(rng);
-        }
+        crate::blight::grow(h,e,self.active()==Moon::Blood);
     }
     pub fn player(&self,h:&mut dyn ServerHost,p:PlayerRef){
         let ent=p.entity();

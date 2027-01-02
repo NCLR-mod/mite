@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:netherite_leggings",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 896,
+    "minecraft:damage": 0,
+    "minecraft:enchantable": {
+      "value": 80
+    },
+    "minecraft:equippable": {
+      "slot": "legs",
+      "asset_id": "minecraft:netherite",
+      "equip_sound": "minecraft:item.armor.equip_netherite"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:adamantium_leggings_armor",
+        "amount": 2.9166666666666665,
+        "operation": "add_value",
+        "slot": "legs"
+      }
+    ]
+  }
+}

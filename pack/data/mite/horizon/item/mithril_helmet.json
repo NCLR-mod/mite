@@ -1,0 +1,25 @@
+{
+  "template": "minecraft:diamond_helmet",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:max_damage": 320,
+    "minecraft:damage": 0,
+    "minecraft:enchantable": {
+      "value": 60
+    },
+    "minecraft:equippable": {
+      "slot": "head",
+      "asset_id": "minecraft:diamond",
+      "equip_sound": "minecraft:item.armor.equip_diamond"
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:armor",
+        "id": "mite:mithril_helmet_armor",
+        "amount": 1.875,
+        "operation": "add_value",
+        "slot": "head"
+      }
+    ]
+  }
+}

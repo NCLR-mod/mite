@@ -986,6 +986,7 @@ for tab in ('tiers','materials'):
     if tab=='tiers':doc['items'] += [ident(k) for k in new_tier]
     put(key,doc)
 
+exec(compile((p/'tools/tier_armor_content.py').read_text(), str(p/'tools/tier_armor_content.py'), 'exec'), {'__name__':'__main__','__file__':str(p/'tools/tier_armor_content.py')})
 exec((p/'tools/enchantment_content.py').read_text())
 # 护甲熟练度强化的真实附魔条目（不进附魔台/附魔池，仅由装备升级写入，提供附魔光效）。
 _up_armor=[ident(x.stem) for x in (p/'pack'/data('horizon/item')).glob('*.json') if x.stem.endswith(('_helmet','_chestplate','_leggings','_boots')) and not x.stem.startswith('rusted_iron_')]
@@ -1189,7 +1190,7 @@ for rf in sorted((p/'pack'/data('recipe')).glob('*.json')):
 # 0.4.44: stack limits follow the reference MITE client (B0.3.13).
 # MITE stack rules: ingots 8, nuggets 64, arrows/eggs 16, generic items/foods 16,
 # rocks/raw chunks 32, chains/bricks 8, tools/armor 1, blocks 4 (anvils 1).
-_stack_fixed={'obsidian_stick':16,'diamond_chunk':16,'ancient_metal_chain':8,
+_stack_fixed={'emerald_shard':32,'obsidian_stick':16,'diamond_chunk':16,'ancient_metal_chain':8,
     'ancient_metal_arrow':16,'rusted_iron_arrow':16,'raw_mithril':32,'raw_adamantium':32,
     'edible_wheat_seeds':64,'flint_hatchet':1,'silver_sword':1}
 _stack_one=('_sword','_pickaxe','_axe','_shovel','_hoe','_hatchet','_knife','_dagger',

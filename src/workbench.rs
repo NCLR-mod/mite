@@ -172,8 +172,11 @@ fn matches_pattern(h:&dyn Host,slots:&[Option<ItemStack>],pat:&[&str;3],ingot:&s
  }}}
  false
 }
-fn required_tool_rank(id:&str)->i32{
+pub fn required_tool_rank(id:&str)->i32{
  let Some(path)=id.strip_prefix("mite:")else{return 0};
+ for (material,rank) in [("ancient_metal_chainmail",7),("ancient_metal",7),("mithril",8),("adamantium",9),("vibranium",10)]{
+    if path.strip_prefix(material).and_then(|s|s.strip_prefix('_')).is_some_and(|s|matches!(s,"helmet"|"chestplate"|"leggings"|"boots")){return rank}
+ }
  for t in &TIERS{
   if let Some(kind)=path.strip_prefix(t.prefix).and_then(|p|p.strip_prefix('_')){
    if t.kinds.contains(&kind){return t.rank}

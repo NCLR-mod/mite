@@ -22,7 +22,15 @@
     "mite:vibranium_boots",
     "mite:vibranium_chestplate",
     "mite:vibranium_helmet",
-    "mite:vibranium_leggings"
+    "mite:vibranium_leggings",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ],
   "primary_items": [
     "mite:ancient_metal_boots",
@@ -44,7 +52,15 @@
     "mite:vibranium_boots",
     "mite:vibranium_chestplate",
     "mite:vibranium_helmet",
-    "mite:vibranium_leggings"
+    "mite:vibranium_leggings",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ],
   "weight": 1,
   "max_level": 18,

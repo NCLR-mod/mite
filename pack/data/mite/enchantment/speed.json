@@ -14,7 +14,9 @@
     "mite:ancient_metal_boots",
     "mite:copper_boots",
     "mite:iron_boots",
-    "mite:vibranium_boots"
+    "mite:vibranium_boots",
+    "mite:mithril_boots",
+    "mite:adamantium_boots"
   ],
   "primary_items": [
     "minecraft:leather_boots",
@@ -28,7 +30,9 @@
     "mite:ancient_metal_boots",
     "mite:copper_boots",
     "mite:iron_boots",
-    "mite:vibranium_boots"
+    "mite:vibranium_boots",
+    "mite:mithril_boots",
+    "mite:adamantium_boots"
   ],
   "weight": 2,
   "max_level": 5,

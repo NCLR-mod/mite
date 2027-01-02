@@ -14,7 +14,9 @@
     "mite:ancient_metal_leggings",
     "mite:copper_leggings",
     "mite:iron_leggings",
-    "mite:vibranium_leggings"
+    "mite:vibranium_leggings",
+    "mite:mithril_leggings",
+    "mite:adamantium_leggings"
   ],
   "primary_items": [
     "minecraft:leather_leggings",
@@ -28,7 +30,9 @@
     "mite:ancient_metal_leggings",
     "mite:copper_leggings",
     "mite:iron_leggings",
-    "mite:vibranium_leggings"
+    "mite:vibranium_leggings",
+    "mite:mithril_leggings",
+    "mite:adamantium_leggings"
   ],
   "weight": 5,
   "max_level": 4,

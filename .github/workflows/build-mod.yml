@@ -67,6 +67,14 @@ jobs:
           rustc --edition=2024 --test src/dragon_rules.rs -o "$RUNNER_TEMP/mite-dragon-tests"
           "$RUNNER_TEMP/mite-dragon-tests"
 
+      - name: Test agriculture and Nether rules
+        run: |
+          set -euxo pipefail
+          rustc --edition=2024 --test src/restoration_rules.rs -o "$RUNNER_TEMP/mite-restoration-tests"
+          "$RUNNER_TEMP/mite-restoration-tests"
+          rustc --edition=2024 --test src/armor_rules.rs -o "$RUNNER_TEMP/mite-armor-tests"
+          "$RUNNER_TEMP/mite-armor-tests"
+
       - name: Clone NCLR 2.5.2
         run: |
           set -euxo pipefail

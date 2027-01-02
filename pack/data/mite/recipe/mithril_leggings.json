@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "mite:mithril_leggings",
+    "count": 1
+  },
+  "pattern": [
+    "###",
+    "# #",
+    "# #"
+  ],
+  "key": {
+    "#": "mite:mithril_ingot"
+  }
+}

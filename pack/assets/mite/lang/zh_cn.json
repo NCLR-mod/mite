@@ -318,5 +318,14 @@
   "block.mite.furnace_hardened_clay": "陶瓦炉",
   "block.mite.furnace_sandstone": "砂岩炉",
   "block.mite.furnace_cobblestone": "圆石熔炉",
-  "block.mite.furnace_obsidian": "黑曜石熔炉"
+  "block.mite.furnace_obsidian": "黑曜石熔炉",
+  "item.mite.mithril_helmet": "秘银头盔",
+  "item.mite.mithril_chestplate": "秘银胸甲",
+  "item.mite.mithril_leggings": "秘银护腿",
+  "item.mite.mithril_boots": "秘银靴子",
+  "item.mite.adamantium_helmet": "艾德曼头盔",
+  "item.mite.adamantium_chestplate": "艾德曼胸甲",
+  "item.mite.adamantium_leggings": "艾德曼护腿",
+  "item.mite.adamantium_boots": "艾德曼靴子",
+  "item.mite.emerald_shard": "绿宝石碎片"
 }

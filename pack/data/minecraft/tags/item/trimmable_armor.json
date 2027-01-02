@@ -12,6 +12,14 @@
     "mite:ancient_metal_helmet",
     "mite:ancient_metal_chestplate",
     "mite:ancient_metal_leggings",
-    "mite:ancient_metal_boots"
+    "mite:ancient_metal_boots",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ]
 }

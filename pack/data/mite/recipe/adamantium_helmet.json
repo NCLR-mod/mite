@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "mite:adamantium_helmet",
+    "count": 1
+  },
+  "pattern": [
+    "###",
+    "# #"
+  ],
+  "key": {
+    "#": "mite:adamantium_ingot"
+  }
+}

@@ -14,7 +14,9 @@
     "mite:ancient_metal_chestplate",
     "mite:copper_chestplate",
     "mite:iron_chestplate",
-    "mite:vibranium_chestplate"
+    "mite:vibranium_chestplate",
+    "mite:mithril_chestplate",
+    "mite:adamantium_chestplate"
   ],
   "primary_items": [
     "minecraft:leather_chestplate",
@@ -28,7 +30,9 @@
     "mite:ancient_metal_chestplate",
     "mite:copper_chestplate",
     "mite:iron_chestplate",
-    "mite:vibranium_chestplate"
+    "mite:vibranium_chestplate",
+    "mite:mithril_chestplate",
+    "mite:adamantium_chestplate"
   ],
   "weight": 5,
   "max_level": 4,

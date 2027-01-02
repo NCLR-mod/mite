@@ -3,6 +3,8 @@
   "values": [
     "mite:rusted_iron_boots",
     "mite:ancient_metal_chainmail_boots",
-    "mite:ancient_metal_boots"
+    "mite:ancient_metal_boots",
+    "mite:mithril_boots",
+    "mite:adamantium_boots"
   ]
 }

@@ -12,6 +12,10 @@ mod tool_progress;
 mod tool_progress_rules;
 mod dragon;
 mod dragon_rules;
+mod restoration_rules;
+mod blight;
+mod nether_restore;
+mod village;
 mod mobs;
 mod mob_skins;
 mod moon_calendar;
@@ -116,7 +120,7 @@ impl Hooks for MitePort {
         }
     }
     fn register(&self,r:&mut dyn Registrar,_:&RegistrationContext){
-        spawn_eggs::register(r);disassembly::register(r);debug_console::register(r);metal_anvil::register(r);armor_upgrade::register(r);tool_wear::register(r);enchant_table::register(r);gravity::register(r);furnace::register(r);workbench::register(r);world_rules::register(r);dungeon_loot::register(r);
+        spawn_eggs::register(r);disassembly::register(r);debug_console::register(r);metal_anvil::register(r);armor_upgrade::register(r);tool_wear::register(r);blight::register(r);enchant_table::register(r);gravity::register(r);furnace::register(r);workbench::register(r);world_rules::register(r);dungeon_loot::register(r);
     }
     fn register_enchantment_damage_effects(&self,_:&RegistrationContext,e:&mut RegisterEnchantmentDamageEffectsEvent<'_>){mite_enchant::register_damage(e);}
     fn item_attribute_modifier(&self,e:&mut ItemAttributeModifierEvent<'_>){tool_progress::attributes(e);}
@@ -143,7 +147,7 @@ impl Hooks for MitePort {
         tool_progress::attack(h,e);
         Flow::Continue
     }
-    fn player_destroyed_block(&self,h:&mut dyn ServerHost,e:&mut PlayerDestroyedBlockEvent){mite_enchant::felled(h,e);tool_wear::removed(h,e);}
+    fn player_destroyed_block(&self,h:&mut dyn ServerHost,e:&mut PlayerDestroyedBlockEvent){blight::destroyed(h,e);mite_enchant::felled(h,e);tool_wear::removed(h,e);}
     fn enchant_effect(&self,h:&mut dyn ServerHost,e:&mut EnchantEffectEvent<'_>){mite_enchant::post_attack(h,e);}
     fn right_click_item(&self,side:HostSide<'_>,e:&mut RightClickItemEvent<'_>)->Flow{
         match side {HostSide::Server(h)=>gem_xp::use_item(h,e),HostSide::Client(_)=>Flow::Continue}
@@ -167,6 +171,7 @@ impl Hooks for MitePort {
     fn entity_travel_to_dimension(&self,h:&mut dyn ServerHost,e:&mut EntityTravelToDimensionEvent<'_>)->Flow{portals::vanilla(h,e)}
     fn right_click_block(&self,side:HostSide<'_>,e:&mut RightClickBlockEvent<'_>)->Flow{
         let HostSide::Server(h)=side else{return Flow::Continue};
+        blight::inspect(h,e);
         // In this engine build the spawner's egg handler assumes minecraft:
         // when there is no explicit entity-data patch. Don't write a bad id.
         if e.click.stack.is_some_and(|s|{
@@ -212,6 +217,7 @@ impl Hooks for MitePort {
     }
     fn potential_spawns(&self,h:&dyn Host,e:&mut PotentialSpawnsEvent<'_>)->Flow{self.events.potential(h,e)}
     fn crop_grow_pre(&self,h:&mut dyn LevelRandomHost,e:&mut CropGrowPreEvent<'_>){self.events.crop(h,e);}
+    fn bonemeal(&self,side:HostSide<'_>,e:&mut BonemealEvent<'_>)->Flow{blight::meal(side,e)}
     fn compute_fog_color(&self,h:&dyn ClientHost,e:&mut ComputeFogColorEvent<'_>){timed_events::fog(h,e);}
     fn render_level_stage(&self,h:&dyn ClientHost,e:&mut RenderLevelStageEvent<'_>){timed_events::moon_tint(h,e);}
     fn register_configs(&self,_:HostSide<'_>,e:&mut RegisterConfigsEvent<'_>){
@@ -256,7 +262,7 @@ impl Hooks for MitePort {
         }
         self.events.command(h,e)
     }
-    fn entity_tick_post(&self,h:&mut dyn ServerHost,e:&mut EntityTickPostEvent<'_>){dragon::tick(h,e);self.skills.tick(h,e);extra_mobs::tick(h,e);new_mobs::tick(h,e);}
+    fn entity_tick_post(&self,h:&mut dyn ServerHost,e:&mut EntityTickPostEvent<'_>){dragon::tick(h,e);nether_restore::tick(h,e);self.skills.tick(h,e);extra_mobs::tick(h,e);new_mobs::tick(h,e);}
     fn entity_leave_level(&self,_:&mut dyn ServerHost,e:&mut EntityLeaveLevelEvent<'_>){if e.dimension=="minecraft:the_end"&&matches!(e.kind,"minecraft:ender_dragon"|"minecraft:player"){dragon::leave(e.entity);}self.skills.leave(e.entity);tool_wear::leave(e.entity);tool_progress::leave(e.entity);extra_mobs::leave(e.entity);new_mobs::leave(e.entity);mite_enchant::leave(e.entity);armor_upgrade::leave(e.dimension,e.entity);}
     fn hears_projectile_impacts(&self,_:&dyn Host,e:&mut HearsProjectileImpactsEvent){e.hears=true;}
     fn projectile_impact(&self,h:&mut dyn ServerHost,e:&mut ProjectileImpactEvent<'_>)->Flow{
@@ -269,14 +275,16 @@ impl Hooks for MitePort {
         if matches!(dragon::incoming(e),Flow::Cancel){return Flow::Cancel}
         if matches!(mob_skills::incoming(e),Flow::Cancel){Flow::Cancel}else{extra_mobs::incoming(e)}
     }
-    fn entity_interact(&self,_:HostSide<'_>,e:&mut EntityInteractEvent<'_>)->Option<InteractionResult>{
+    fn entity_interact(&self,side:HostSide<'_>,e:&mut EntityInteractEvent<'_>)->Option<InteractionResult>{
+        if let HostSide::Server(h)=side{village::interact(h,e);}
         (e.kind==extra_mobs::HOUND).then_some(InteractionResult::Consume)
     }
+    fn trade_with_villager(&self,h:&mut dyn ServerHost,e:&mut TradeWithVillagerEvent<'_>){village::traded(h,e);}
     fn get_equipment_drop_chance(&self,h:&mut dyn ServerHost,e:&mut GetEquipmentDropChanceEvent<'_>){
         variant_armor::drop_chance(h,e);
     }
     fn entity_join_level(&self,h:&mut dyn ServerHost,e:&mut EntityJoinLevelEvent<'_>)->Flow{
-        dragon::join(h,e);mob_progress::adult_only(h,e);armor_upgrade::entity_join(h,e);mob_skills::join(h,e);extra_mobs::join(h,e);new_mobs::join(h,e);mobs::join(h,e)
+        dragon::join(h,e);nether_restore::join(h,e);mob_progress::adult_only(h,e);armor_upgrade::entity_join(h,e);mob_skills::join(h,e);extra_mobs::join(h,e);new_mobs::join(h,e);mobs::join(h,e)
     }
     fn living_death(&self,h:&mut dyn ServerHost,e:&mut LivingDeathEvent<'_>)->Flow{
         extra_mobs::death(h,e);new_mobs::death(h,e);Flow::Continue

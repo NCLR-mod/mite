@@ -160,7 +160,8 @@ pub fn specs(h: &dyn Host) -> Vec<RecipeSpec> {
             slots=centered(slots);
         }
         let recipe_id=r.id.clone();
-        out.push(RecipeSpec {button:button_id(&recipe_id),recipe_id,result_id,slots,rank:0,cat});
+        let rank=crate::workbench::required_tool_rank(&result_id);
+        out.push(RecipeSpec {button:button_id(&recipe_id),recipe_id,result_id,slots,rank,cat});
     }
     out.sort_by(|a,b|a.recipe_id.cmp(&b.recipe_id));
     out

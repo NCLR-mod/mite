@@ -22,7 +22,15 @@
     "minecraft:iron_helmet",
     "mite:ancient_metal_helmet",
     "mite:copper_helmet",
-    "mite:iron_helmet"
+    "mite:iron_helmet",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ],
   "primary_items": [
     "minecraft:copper_chestplate",
@@ -44,7 +52,15 @@
     "minecraft:iron_helmet",
     "mite:ancient_metal_helmet",
     "mite:copper_helmet",
-    "mite:iron_helmet"
+    "mite:iron_helmet",
+    "mite:mithril_helmet",
+    "mite:mithril_chestplate",
+    "mite:mithril_leggings",
+    "mite:mithril_boots",
+    "mite:adamantium_helmet",
+    "mite:adamantium_chestplate",
+    "mite:adamantium_leggings",
+    "mite:adamantium_boots"
   ],
   "weight": 5,
   "max_level": 5,
