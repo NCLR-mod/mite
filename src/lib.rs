@@ -10,6 +10,8 @@ mod mining_rules;
 mod tool_wear;
 mod tool_progress;
 mod tool_progress_rules;
+mod dragon;
+mod dragon_rules;
 mod mobs;
 mod mob_skins;
 mod moon_calendar;
@@ -99,6 +101,7 @@ impl Hooks for MitePort {
                 world_rules::food_tick(h,e.player);
                 world_lock::player_tick(h,e.player);
                 tool_progress::tick(h,e.player);
+                dragon::player(h,e.player);
                 // 宿主调用较重的检查按错峰节流（40–200 ms 一次）。所有玩法计时都按
                 // tick_count / game_time 判定，节流只改变采样频率，不改变累计结果。
                 if due(10){dungeon_loot::observe(h,e.player);}
@@ -147,7 +150,7 @@ impl Hooks for MitePort {
     }
     fn screen_opening(&self,h:&dyn ClientHost,e:&mut ScreenOpeningEvent<'_>)->Option<ScreenOpening>{world_lock::screen_opening(h,e)}
     fn screen_init_post_v2(&self,h:&dyn ClientHost,e:&mut ScreenInitPostV2Event<'_>){world_lock::screen_init_post_v2(h,e);}
-    fn living_heal(&self,context:&dyn LoopContext,e:&mut LivingHealEvent)->Flow{world_rules::living_heal(context,e)}
+    fn living_heal(&self,context:&dyn LoopContext,e:&mut LivingHealEvent)->Flow{dragon::heal(context,e);world_rules::living_heal(context,e)}
     fn gui_layer_post(&self,h:&dyn ClientHost,e:&mut GuiLayerPostEvent<'_>){xp_debt::hud(h,e);}
     fn health_hud(&self,h:&mut dyn ClientHost,e:&mut HealthHudEvent<'_>)->Option<Vec<GuiDraw>>{health_hud::health_hud(h,e)}
     fn item_tooltip(&self,h:&dyn ClientHost,e:&mut ItemTooltipEvent<'_>){item_colors::tooltip(h,e);nutrition::tooltip(h,e)}
@@ -201,7 +204,7 @@ impl Hooks for MitePort {
         if let HostSide::Server(h)=side {self.events.world(h,e.level);dungeon_loot::patch_spawners(h);mob_skills::explosion_fire(h,e.level);mob_sounds::flush(h);}
     }
     fn explosion_start(&self,h:&mut dyn ServerHost,e:&mut ExplosionStartEvent<'_>)->Flow{mob_skills::explosion_start(h,e)}
-    fn level_unload(&self,_:&mut dyn ServerHost,e:&mut LevelUnloadEvent<'_>){armor_upgrade::clear(e.dimension);disassembly::reset();if e.dimension=="minecraft:overworld"{tool_progress::clear();self.events.reset();dungeon_loot::reset_spawners();dungeon_loot::reset_stages();mob_skills::reset_fire();world_lock::reset();world_rules::reset();}}
+    fn level_unload(&self,_:&mut dyn ServerHost,e:&mut LevelUnloadEvent<'_>){if e.dimension=="minecraft:the_end"{dragon::clear();}armor_upgrade::clear(e.dimension);disassembly::reset();if e.dimension=="minecraft:overworld"{tool_progress::clear();self.events.reset();dungeon_loot::reset_spawners();dungeon_loot::reset_stages();mob_skills::reset_fire();world_lock::reset();world_rules::reset();}}
     fn can_player_sleep(&self,h:&mut dyn ServerHost,e:&mut CanPlayerSleepEvent<'_>){self.events.bed(h,e);}
     fn sleep_finished_time(&self,_:&mut dyn ServerHost,e:&mut SleepFinishedTimeEvent<'_>)->Flow{
         if e.dimension=="minecraft:overworld" && moon_calendar::blood(moon_calendar::date(e.current).0){Flow::Cancel}
@@ -253,16 +256,17 @@ impl Hooks for MitePort {
         }
         self.events.command(h,e)
     }
-    fn entity_tick_post(&self,h:&mut dyn ServerHost,e:&mut EntityTickPostEvent<'_>){self.skills.tick(h,e);extra_mobs::tick(h,e);new_mobs::tick(h,e);}
-    fn entity_leave_level(&self,_:&mut dyn ServerHost,e:&mut EntityLeaveLevelEvent<'_>){self.skills.leave(e.entity);tool_wear::leave(e.entity);tool_progress::leave(e.entity);extra_mobs::leave(e.entity);new_mobs::leave(e.entity);mite_enchant::leave(e.entity);armor_upgrade::leave(e.dimension,e.entity);}
+    fn entity_tick_post(&self,h:&mut dyn ServerHost,e:&mut EntityTickPostEvent<'_>){dragon::tick(h,e);self.skills.tick(h,e);extra_mobs::tick(h,e);new_mobs::tick(h,e);}
+    fn entity_leave_level(&self,_:&mut dyn ServerHost,e:&mut EntityLeaveLevelEvent<'_>){if e.dimension=="minecraft:the_end"&&matches!(e.kind,"minecraft:ender_dragon"|"minecraft:player"){dragon::leave(e.entity);}self.skills.leave(e.entity);tool_wear::leave(e.entity);tool_progress::leave(e.entity);extra_mobs::leave(e.entity);new_mobs::leave(e.entity);mite_enchant::leave(e.entity);armor_upgrade::leave(e.dimension,e.entity);}
     fn hears_projectile_impacts(&self,_:&dyn Host,e:&mut HearsProjectileImpactsEvent){e.hears=true;}
     fn projectile_impact(&self,h:&mut dyn ServerHost,e:&mut ProjectileImpactEvent<'_>)->Flow{
         extra_mobs::snowball(h,e);Flow::Continue
     }
-    fn living_damage_post(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePostEvent<'_>){self.skills.damage(e);tool_progress::hurt(e);mite_enchant::hit(l,e);armor_upgrade::took_damage(l,e);mob_sounds::damaged(e);}
+    fn living_damage_post(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePostEvent<'_>){dragon::damage(e);self.skills.damage(e);tool_progress::hurt(e);mite_enchant::hit(l,e);armor_upgrade::took_damage(l,e);mob_sounds::damaged(e);}
     fn living_damage_pre(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePreEvent<'_>){armor_upgrade::mitigate(l,e);}
     fn living_knockback(&self,l:&mut dyn LevelRandomHost,e:&mut LivingKnockbackEvent<'_>)->Flow{armor_upgrade::knock(l,e)}
     fn living_incoming_damage(&self,_:&mut dyn LevelRandomHost,e:&mut LivingIncomingDamageEvent<'_>)->Flow{
+        if matches!(dragon::incoming(e),Flow::Cancel){return Flow::Cancel}
         if matches!(mob_skills::incoming(e),Flow::Cancel){Flow::Cancel}else{extra_mobs::incoming(e)}
     }
     fn entity_interact(&self,_:HostSide<'_>,e:&mut EntityInteractEvent<'_>)->Option<InteractionResult>{
@@ -272,7 +276,7 @@ impl Hooks for MitePort {
         variant_armor::drop_chance(h,e);
     }
     fn entity_join_level(&self,h:&mut dyn ServerHost,e:&mut EntityJoinLevelEvent<'_>)->Flow{
-        mob_progress::adult_only(h,e);armor_upgrade::entity_join(h,e);mob_skills::join(h,e);extra_mobs::join(h,e);new_mobs::join(h,e);mobs::join(h,e)
+        dragon::join(h,e);mob_progress::adult_only(h,e);armor_upgrade::entity_join(h,e);mob_skills::join(h,e);extra_mobs::join(h,e);new_mobs::join(h,e);mobs::join(h,e)
     }
     fn living_death(&self,h:&mut dyn ServerHost,e:&mut LivingDeathEvent<'_>)->Flow{
         extra_mobs::death(h,e);new_mobs::death(h,e);Flow::Continue

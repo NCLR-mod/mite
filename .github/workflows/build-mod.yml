@@ -61,6 +61,12 @@ jobs:
           rustc --edition=2024 --test src/mining_rules.rs -o "$RUNNER_TEMP/mite-mining-tests"
           "$RUNNER_TEMP/mite-mining-tests"
 
+      - name: Test Ender Dragon rules
+        run: |
+          set -euxo pipefail
+          rustc --edition=2024 --test src/dragon_rules.rs -o "$RUNNER_TEMP/mite-dragon-tests"
+          "$RUNNER_TEMP/mite-dragon-tests"
+
       - name: Clone NCLR 2.5.2
         run: |
           set -euxo pipefail
@@ -173,7 +179,7 @@ jobs:
           set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/dist"
           python3 - "$STAGE" "$GITHUB_WORKSPACE/dist" "$MOD_ID" "$MOD_VERSION" <<'PY'
-          import hashlib, struct, sys, tomllib, zipfile
+          import copy, hashlib, struct, sys, tomllib, zipfile
           from pathlib import Path
           stage, dist = map(Path, sys.argv[1:3])
           mod_id, version = sys.argv[3:5]
@@ -184,7 +190,7 @@ jobs:
               names = set(src.namelist())
               assert len(names) == len(src.namelist()), "duplicate package entries"
               for entry in src.infolist():
-                  dst.writestr(entry, src.read(entry))
+                  dst.writestr(copy.copy(entry), src.read(entry))
               # The staged content is already laid out at the archive root.
               # Check it against the official tool output and fill any absent resources.
               icon = stage / "icon.png"
