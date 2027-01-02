@@ -53,6 +53,14 @@ jobs:
           rustc --edition=2024 --test src/recipe_match.rs -o "$RUNNER_TEMP/mite-recipe-tests"
           "$RUNNER_TEMP/mite-recipe-tests"
 
+      - name: Test tool proficiency and mining rules
+        run: |
+          set -euxo pipefail
+          rustc --edition=2024 --test src/tool_progress_rules.rs -o "$RUNNER_TEMP/mite-tool-progress-tests"
+          "$RUNNER_TEMP/mite-tool-progress-tests"
+          rustc --edition=2024 --test src/mining_rules.rs -o "$RUNNER_TEMP/mite-mining-tests"
+          "$RUNNER_TEMP/mite-mining-tests"
+
       - name: Clone NCLR 2.5.2
         run: |
           set -euxo pipefail

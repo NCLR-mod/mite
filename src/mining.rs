@@ -127,7 +127,17 @@ pub fn speed(mut side:HostSide<'_>,e:&mut PlayerBreakSpeedEvent)->Flow{
     let rank=player.and_then(|p|p.experience(h)).map_or(0,|xp|xp.level);
     let food=player.and_then(|p|p.food(h)).is_none_or(|f|f.level>0||f.saturation>0.);
     let nutrition=player.map_or(1.,|p|crate::nutrition::multiplier(crate::nutrition::vitamin(h,p)));
-    e.new_speed=crate::mining_rules::speed(crate::mining_rules::strength(&tool,effective,leaves,web,level),
+    let bonus=if effective&&crate::tool_progress_rules::tool(&tool).is_some(){
+        stack.as_ref().map_or(0.,|s|{
+            let dry=crate::tool_progress::mining_bonus(s,false);
+            let wet=crate::tool_progress::mining_bonus(s,true);
+            if wet>dry&&player.is_some_and(|p|{
+                p.entity().is_in_water(h)==Some(true)||(matches!(&side,HostSide::Server(_))&&p.entity().position(h).is_some_and(|v|
+                    h.level(&h.dimension().to_string()).and_then(|l|l.is_raining_at(h,v.map(|x|x.floor() as i32)))==Some(true)))
+            }){wet}else{dry}
+        })
+    }else{0.};
+    e.new_speed=crate::mining_rules::speed(crate::mining_rules::strength_with_bonus(&tool,effective,leaves,web,level,bonus),
         env,rank,food,crate::mining_rules::hardness_ratio(&name,leaves,logs),harvest)*nutrition;
     Flow::Continue
 }

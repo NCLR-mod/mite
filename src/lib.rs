@@ -8,6 +8,8 @@ mod gem_xp;
 mod mining;
 mod mining_rules;
 mod tool_wear;
+mod tool_progress;
+mod tool_progress_rules;
 mod mobs;
 mod mob_skins;
 mod moon_calendar;
@@ -96,6 +98,7 @@ impl Hooks for MitePort {
                 portals::land(h,e.player);
                 world_rules::food_tick(h,e.player);
                 world_lock::player_tick(h,e.player);
+                tool_progress::tick(h,e.player);
                 // 宿主调用较重的检查按错峰节流（40–200 ms 一次）。所有玩法计时都按
                 // tick_count / game_time 判定，节流只改变采样频率，不改变累计结果。
                 if due(10){dungeon_loot::observe(h,e.player);}
@@ -113,6 +116,7 @@ impl Hooks for MitePort {
         spawn_eggs::register(r);disassembly::register(r);debug_console::register(r);metal_anvil::register(r);armor_upgrade::register(r);tool_wear::register(r);enchant_table::register(r);gravity::register(r);furnace::register(r);workbench::register(r);world_rules::register(r);dungeon_loot::register(r);
     }
     fn register_enchantment_damage_effects(&self,_:&RegistrationContext,e:&mut RegisterEnchantmentDamageEffectsEvent<'_>){mite_enchant::register_damage(e);}
+    fn item_attribute_modifier(&self,e:&mut ItemAttributeModifierEvent<'_>){tool_progress::attributes(e);}
     fn get_enchantment_level(&self,e:&mut GetEnchantmentLevelEvent<'_>){mite_enchant::aliases(e);}
     fn enchanted_block_loot(&self,_:&dyn LevelHost,e:&mut EnchantedBlockLootEvent<'_>){
         if e.enchantment.to_string()=="minecraft:fortune"&&let Some(s)=e.tool{
@@ -133,6 +137,7 @@ impl Hooks for MitePort {
         // If Unbreaking absorbed the entire last mining debit before ItemPart
         // was called, do not carry its quote into a subsequent attack.
         if let Some(p)=h.players().acting_player(){tool_wear::leave(p.entity().id());extra_mobs::attack_hint(h,p,e.kind);}
+        tool_progress::attack(h,e);
         Flow::Continue
     }
     fn player_destroyed_block(&self,h:&mut dyn ServerHost,e:&mut PlayerDestroyedBlockEvent){mite_enchant::felled(h,e);tool_wear::removed(h,e);}
@@ -149,8 +154,8 @@ impl Hooks for MitePort {
     fn living_entity_use_item_finish(&self,side:HostSide<'_>,e:&mut LivingEntityUseItemFinishEvent<'_>){if let HostSide::Server(h)=side{nutrition::eaten(h,e);}}
     fn player_xp_change(&self,h:&mut dyn ServerHost,e:&mut PlayerXpChangeEvent<'_>)->Flow{xp_debt::gain(h,e)}
     fn player_xp_level_change(&self,h:&mut dyn ServerHost,e:&mut PlayerXpLevelChangeEvent<'_>)->Flow{xp_debt::levels(h,e)}
-    fn player_died(&self,h:&mut dyn ServerHost,e:&mut PlayerDiedEvent<'_>){xp_debt::died(h,e.player);survival::forget(0);nutrition::reset_applied();}
-    fn player_respawned(&self,h:&mut dyn ServerHost,e:&mut PlayerRespawnedEvent<'_>){xp_debt::respawned(h,e.player);survival::forget(0);nutrition::reset_applied();}
+    fn player_died(&self,h:&mut dyn ServerHost,e:&mut PlayerDiedEvent<'_>){tool_progress::leave_uuid(e.player);xp_debt::died(h,e.player);survival::forget(0);nutrition::reset_applied();}
+    fn player_respawned(&self,h:&mut dyn ServerHost,e:&mut PlayerRespawnedEvent<'_>){tool_progress::leave_uuid(e.player);xp_debt::respawned(h,e.player);survival::forget(0);nutrition::reset_applied();}
     fn container_loot_filled(&self,_:&dyn LevelHost,e:&mut ContainerLootFilledEvent<'_>){dungeon_loot::fill(e);}
     fn player_command(&self,h:&mut dyn ServerHost,e:&mut PlayerCommandEvent<'_>)->Flow{world_lock::command(h,e)}
     fn player_commands_sent(&self,h:&mut dyn ServerHost,e:&mut PlayerCommandsSentEvent<'_>){world_lock::commands_sent(h,e);}
@@ -196,7 +201,7 @@ impl Hooks for MitePort {
         if let HostSide::Server(h)=side {self.events.world(h,e.level);dungeon_loot::patch_spawners(h);mob_skills::explosion_fire(h,e.level);mob_sounds::flush(h);}
     }
     fn explosion_start(&self,h:&mut dyn ServerHost,e:&mut ExplosionStartEvent<'_>)->Flow{mob_skills::explosion_start(h,e)}
-    fn level_unload(&self,_:&mut dyn ServerHost,e:&mut LevelUnloadEvent<'_>){armor_upgrade::clear(e.dimension);disassembly::reset();if e.dimension=="minecraft:overworld"{self.events.reset();dungeon_loot::reset_spawners();dungeon_loot::reset_stages();mob_skills::reset_fire();world_lock::reset();world_rules::reset();}}
+    fn level_unload(&self,_:&mut dyn ServerHost,e:&mut LevelUnloadEvent<'_>){armor_upgrade::clear(e.dimension);disassembly::reset();if e.dimension=="minecraft:overworld"{tool_progress::clear();self.events.reset();dungeon_loot::reset_spawners();dungeon_loot::reset_stages();mob_skills::reset_fire();world_lock::reset();world_rules::reset();}}
     fn can_player_sleep(&self,h:&mut dyn ServerHost,e:&mut CanPlayerSleepEvent<'_>){self.events.bed(h,e);}
     fn sleep_finished_time(&self,_:&mut dyn ServerHost,e:&mut SleepFinishedTimeEvent<'_>)->Flow{
         if e.dimension=="minecraft:overworld" && moon_calendar::blood(moon_calendar::date(e.current).0){Flow::Cancel}
@@ -249,12 +254,12 @@ impl Hooks for MitePort {
         self.events.command(h,e)
     }
     fn entity_tick_post(&self,h:&mut dyn ServerHost,e:&mut EntityTickPostEvent<'_>){self.skills.tick(h,e);extra_mobs::tick(h,e);new_mobs::tick(h,e);}
-    fn entity_leave_level(&self,_:&mut dyn ServerHost,e:&mut EntityLeaveLevelEvent<'_>){self.skills.leave(e.entity);tool_wear::leave(e.entity);extra_mobs::leave(e.entity);new_mobs::leave(e.entity);mite_enchant::leave(e.entity);armor_upgrade::leave(e.dimension,e.entity);}
+    fn entity_leave_level(&self,_:&mut dyn ServerHost,e:&mut EntityLeaveLevelEvent<'_>){self.skills.leave(e.entity);tool_wear::leave(e.entity);tool_progress::leave(e.entity);extra_mobs::leave(e.entity);new_mobs::leave(e.entity);mite_enchant::leave(e.entity);armor_upgrade::leave(e.dimension,e.entity);}
     fn hears_projectile_impacts(&self,_:&dyn Host,e:&mut HearsProjectileImpactsEvent){e.hears=true;}
     fn projectile_impact(&self,h:&mut dyn ServerHost,e:&mut ProjectileImpactEvent<'_>)->Flow{
         extra_mobs::snowball(h,e);Flow::Continue
     }
-    fn living_damage_post(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePostEvent<'_>){self.skills.damage(e);mite_enchant::hit(l,e);armor_upgrade::took_damage(l,e);mob_sounds::damaged(e);}
+    fn living_damage_post(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePostEvent<'_>){self.skills.damage(e);tool_progress::hurt(e);mite_enchant::hit(l,e);armor_upgrade::took_damage(l,e);mob_sounds::damaged(e);}
     fn living_damage_pre(&self,l:&mut dyn LevelRandomHost,e:&mut LivingDamagePreEvent<'_>){armor_upgrade::mitigate(l,e);}
     fn living_knockback(&self,l:&mut dyn LevelRandomHost,e:&mut LivingKnockbackEvent<'_>)->Flow{armor_upgrade::knock(l,e)}
     fn living_incoming_damage(&self,_:&mut dyn LevelRandomHost,e:&mut LivingIncomingDamageEvent<'_>)->Flow{

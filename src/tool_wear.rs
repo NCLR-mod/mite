@@ -75,7 +75,10 @@ pub fn removed(h:&mut dyn ServerHost,e:&PlayerDestroyedBlockEvent){
                },_=>None
            },_=>None
         }).unwrap_or(0);
-    let amount=if !eligible||!hard.is_finite()||hard<=0.||portable(&kind,e.block_entity.is_some()){0}
+    let valid=eligible&&hard.is_finite()&&hard>0.&&!portable(&kind,e.block_entity.is_some())
+        &&crate::mining::required(&kind).is_none_or(|need|crate::mining::harvest_tier(&kind,&name).is_some_and(|tier|tier>=need));
+    if valid&&!matches!(k,"sword"|"dagger"){crate::tool_progress::mined(h,p,&stack);}
+    let amount=if !valid{0}
         else{wear(hard,ratio(k,sandstone,crop,tag("minecraft:wool")||leaves||crop),durable)};
     // The native mining wear call follows the harvest decision and its
     // held-stack snapshot. Replacing that call keeps the last block's loot.
@@ -84,10 +87,14 @@ pub fn removed(h:&mut dyn ServerHost,e:&PlayerDestroyedBlockEvent){
 struct MiningWear;
 #[mod_api::horizon_part]
 impl ItemPart for MiningWear{
+    fn tooltip(&self,h:&dyn ClientHost,e:&mut TooltipEvent<'_>){crate::tool_progress::tooltip(h,e.stack,e.lines);}
     fn damage_item(&self,_:&mut dyn ServerHost,e:&mut DamageItemEvent<'_>)->Flow{
         let Some(owner)=e.entity else{return Flow::Continue};
-        let Some(p)=PENDING.lock().ok().and_then(|mut m|m.remove(&owner.entity().id()))else{return Flow::Continue};
-        if &p.stack==e.stack && !e.break_now {e.amount=p.amount;}
+        if let Some(p)=PENDING.lock().ok().and_then(|mut m|m.remove(&owner.entity().id())){
+            if &p.stack==e.stack&&!e.break_now{e.amount=p.amount;return Flow::Continue}
+        }
+        if e.amount>0&&!e.break_now{let factor=crate::tool_progress::durable(e.stack);
+            e.amount=if factor<=0.{0}else{(e.amount as f32*factor).floor().max(1.) as i32};}
         Flow::Continue
     }
 }

@@ -158,7 +158,7 @@ pub fn loose(e:&mut ArrowLooseEvent<'_>)->Flow{
  if n>0{e.charge=e.charge.min(20)*20/(20-2*n);}
  Flow::Continue
 }
-struct Ammo{ammo:Option<ItemStack>,poison:u32,accuracy:u32,recover:u32,tick:i64}
+struct Ammo{ammo:Option<ItemStack>,poison:u32,accuracy:u32,recover:u32,tick:i64,vibranium:bool}
 struct Shot{dim:String,ammo:Option<ItemStack>,poison:u32,recover:u32,tick:i64}
 struct Hit{who:u32,at:Option<[f64;3]>,shot:Shot}
 static AMMO:Mutex<BTreeMap<u128,Ammo>>=Mutex::new(BTreeMap::new());
@@ -169,7 +169,7 @@ pub fn ammo(h:&dyn ServerHost,e:&LivingGetProjectileEvent<'_>){
  let id=e.weapon.item().id(h);
  if !(id=="minecraft:bow"||id=="mite:vibranium_bow"){return}
  let a=Ammo{ammo:e.projectile.as_ref().and_then(|a|{let mut a=a.clone();a.set_count(1).ok().map(|_|a)}),poison:cap(e.weapon,"mite:poison",5),
-    accuracy:cap(e.weapon,"mite:true_flight",5),recover:cap(e.weapon,"mite:arrow_recovery",5),tick:now(h)};
+    accuracy:cap(e.weapon,"mite:true_flight",5),recover:cap(e.weapon,"mite:arrow_recovery",5),tick:now(h),vibranium:id=="mite:vibranium_bow"};
  if let Ok(mut m)=AMMO.lock(){if m.len()>=1024{m.clear()}m.insert(p,a);}
 }
 pub fn shot(h:&mut dyn ServerHost,e:&EntityShootBowEvent<'_>){
@@ -177,11 +177,14 @@ pub fn shot(h:&mut dyn ServerHost,e:&EntityShootBowEvent<'_>){
  let t=now(h);if a.tick!=t {return}
  let Some(entity)=h.entity(e.projectile)else{return};
  let Some(proj)=h.projectile(entity)else{return};
- if a.accuracy>0&&let Some(owner)=proj.owner(h)&&let (Some(v),Some(dir))=(entity.velocity(h),owner.view_vector(h)){
-    let length=v.iter().map(|x|x*x).sum::<f64>().sqrt();
-    let spread=(0.80f64).powi((a.accuracy*8) as i32);
-    let next=std::array::from_fn(|i|dir[i]*length*(1.-spread)+v[i]*spread);
-    let _=entity.set_velocity(h,next);
+ if (a.accuracy>0||a.vibranium)&&let Some(mut v)=entity.velocity(h){
+    if a.accuracy>0&&let Some(dir)=proj.owner(h).and_then(|owner|owner.view_vector(h)){
+      let length=v.iter().map(|x|x*x).sum::<f64>().sqrt();
+      let spread=(0.80f64).powi((a.accuracy*8) as i32);
+      v=std::array::from_fn(|i|dir[i]*length*(1.-spread)+v[i]*spread);
+    }
+    if a.vibranium{v=v.map(|x|x*1.75);}
+    if v.iter().all(|x|x.is_finite()){let _=entity.set_velocity(h,v);}
  }
  let ammo=if proj.pickup(h)==Some(ArrowPickup::Allowed){a.ammo}else{None};
  if (a.poison>0||a.recover>0)&&let Ok(mut m)=SHOTS.lock(){

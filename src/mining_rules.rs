@@ -40,6 +40,9 @@ pub fn hardness_ratio(name:&str,leaves:bool,logs:bool)->f32{
     }
 }
 pub fn strength(tool:&str,effective:bool,leaves:bool,web:bool,efficiency:u32)->f32{
+    strength_with_bonus(tool,effective,leaves,web,efficiency,0.)
+}
+pub fn strength_with_bonus(tool:&str,effective:bool,leaves:bool,web:bool,efficiency:u32,bonus:f32)->f32{
     if !effective {return if web{0.2}else{1.}}
     let Some(material)=material(tool) else{return 1.};
     let base=if tool.ends_with("_hatchet"){if leaves{1.}else{2.}}
@@ -48,7 +51,7 @@ pub fn strength(tool:&str,effective:bool,leaves:bool,web:bool,efficiency:u32)->f
         else if tool.ends_with("_axe")&&leaves{2.}
         else if tool.ends_with("_hoe"){2.}
         else {4.};
-    base*material+if efficiency==0{0.}else{(efficiency*efficiency+1) as f32}
+    base*(material+bonus.max(0.))+if efficiency==0{0.}else{(efficiency*efficiency+1) as f32}
 }
 pub fn speed(strength:f32,env:f32,rank:i32,food:bool,ratio:f32,harvest:bool)->f32{
     strength*env*(1.+0.02*(rank as f32)).max(0.)*(if food{1.}else{0.2})*
@@ -72,5 +75,7 @@ mod tests{
         assert_eq!(strength("mite:mithril_pickaxe",true,false,false,0),10.);
         assert_eq!(strength("mite:vibranium_pickaxe",true,false,false,2),19.);
         assert_eq!(strength("mite:copper_pickaxe",false,false,false,3),1.);
+        assert_eq!(strength_with_bonus("mite:iron_pickaxe",true,false,false,0,0.25),9.);
+        assert_eq!(strength_with_bonus("mite:iron_pickaxe",false,false,false,0,5.),1.);
     }
 }
