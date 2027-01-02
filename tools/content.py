@@ -1218,3 +1218,7 @@ for _f in sorted((p/'pack'/data('horizon/block')).glob('*.json')):
     _c=_d.setdefault('components',{})
     _c['minecraft:max_stack_size']=_n
     _f.write_text(json.dumps(_d,ensure_ascii=False,indent=2)+'\n')
+
+# Original exploration content is generated after the main biome and language assets.
+from exploration_content import generate_structures
+generate_structures(p/'pack')

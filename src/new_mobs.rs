@@ -13,10 +13,12 @@ pub const ZOMBIE_LORD:&str="mite:zombie_lord";
 pub const PIGMAN_LORD:&str="mite:zombie_pigman_lord";
 pub const WITCH:&str="mite:wandering_witch";
 pub const COMPRESSED:&str="mite:compressed_skeleton";
+pub const SPIDER_CHAIN:&str="mite:spider_chain";
+const CHAIN_READY:&str="mite_spider_chain_ready";
 const BAT_TAG:&str="mite_witch_bat";
 const OVER:&str="minecraft:overworld";
 
-pub fn is(id:&str)->bool{matches!(id,ZOMBIE_LORD|PIGMAN_LORD|WITCH|COMPRESSED)}
+pub fn is(id:&str)->bool{matches!(id,ZOMBIE_LORD|PIGMAN_LORD|WITCH|COMPRESSED|SPIDER_CHAIN)}
 pub fn variant(id:&str)->bool{is(id)}
 
 /// Overworld day count as the Java source reads it (0 on the first day).
@@ -94,7 +96,39 @@ fn closest_player(h:&dyn Host,w:LevelRef,pos:[f64;3],radius:f64)->Option<(Living
     }).min_by(|a,b|dist(pos,a.1).total_cmp(&dist(pos,b.1)))
 }
 
+/// Construct one native passenger chain once; the tag persists through save/load.
+fn spider_chain(h:&mut dyn ServerHost,e:&EntityTickPostEvent<'_>){
+    let Some(base)=h.entity(e.entity)else{return};
+    let Some(tags)=base.tags(h)else{return};
+    if tags.iter().any(|t|t==CHAIN_READY){return}
+    let Some(w)=base.level(h)else{return};
+    let Some(pos)=base.position(h)else{return};
+    if w.difficulty(h)==Some("peaceful"){return}
+    if !h.living(base).and_then(|l|l.health(h)).is_some_and(|hp|hp>0.){return}
+    // Set our durable guard before spawning: nested join callbacks and a saved
+    // partially-built stack must never generate more riders on reload.
+    if !base.add_tag(h,CHAIN_READY){return}
+    let seed=mix(u64::from(e.entity));
+    let count=3+(seed%3) as usize;
+    // A rotation gives each member a different species without allocations,
+    // while keeping the stack deterministic. Phase spiders are deliberately
+    // excluded: their independent teleport skill would detach them abruptly.
+    const SPECIES:[&str;5]=["minecraft:cave_spider","mite:wood_spider",
+        "mite:demon_spider","mite:black_widow_spider","minecraft:spider"];
+    let start=((seed>>16)%SPECIES.len() as u64) as usize;
+    let mut vehicle=base;
+    for i in 0..count{
+        let species=SPECIES[(start+i)%SPECIES.len()];
+        let Some(rider)=w.spawn_mob(h,species,pos,SpawnReason::MobSummoned)else{break};
+        if !rider.start_riding(h,vehicle,true){
+            let _=rider.discard(h);
+            break
+        }
+        vehicle=rider;
+    }
+}
 pub fn tick(h:&mut dyn ServerHost,e:&EntityTickPostEvent<'_>){
+    if e.kind==SPIDER_CHAIN{spider_chain(h,e);return}
     if e.kind!=WITCH{return}
     let Some(ent)=h.entity(e.entity)else{return};
     let Some(age)=ent.tick_count(h)else{return};

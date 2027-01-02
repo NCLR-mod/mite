@@ -30,7 +30,7 @@ cd "$p"
 export HORIZON_BUILD_ROOT="$out" HORIZON_MOD_LINK=member RUSTC_WRAPPER="$tool" CARGO_TARGET_DIR="$out" RUSTC_BOOTSTRAP=1 HORIZON_STD_ARTIFACTS="$out/std-artifacts" CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1
 export HORIZON_MOD_LLD="$tc/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld" CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER="$tool"
 export RUSTFLAGS='-Crelocation-model=pic -Zshare-generics=n -Zdefault-visibility=hidden --cfg=horizon_shared_artifacts_v3'
-export HORIZON_GROUP_WRAPPER="$(python3 -c 'import json,os; print(json.dumps({"mite":{"id":"mite","version":"0.4.86","stage":os.getcwd(),"registrations":"","points":"[]","provided":""}}))')"
+export HORIZON_GROUP_WRAPPER="$(python3 -c 'import json,os; print(json.dumps({"mite":{"id":"mite","version":"0.4.87","stage":os.getcwd(),"registrations":"","points":"[]","provided":""}}))')"
 cargo build --offline -j 1 --lib --target wasm32-unknown-unknown --profile horizon-wasm -Zbuild-std=std,panic_abort --config 'profile.horizon-wasm.inherits="release"' --config 'profile.horizon-wasm.opt-level=2' --config 'profile.horizon-wasm.panic="abort"' --config 'profile.horizon-wasm.codegen-units=16' --config 'profile.horizon-wasm.build-override.codegen-units=1'
 std="$root/buildenv/nclr/ios/wasm-std/horizon-wasm-std-1.99.1.wasm"
 (cd tools && python3 retarget-std.py "$std" "$out/wasm32-unknown-unknown/horizon-wasm/mite.wasm" ../relinked.wasm)

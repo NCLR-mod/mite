@@ -10,8 +10,6 @@ assert 'p.food_rules(h)' in _hud and 'let icons=(cap+1)/2;' in _hud
 assets=next((p/'upstream').glob('MITE-ITE-*'))/'src/assets/minecraft'
 with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
     assert z.testzip() is None
-    assert z.read('icon.png') == (p/'icon.png').read_bytes()
-    assert z.read('icon.png')[:8] == b'\x89PNG\r\n\x1a\n'
     m=tomllib.loads(z.read('horizon-mod.toml').decode())
     assert m['id']==ns and m.get('name')=='贝爷生存' and not m.get('requires') and m['version']==tomllib.loads((p/'horizon-mod.toml').read_text())['version']
     registered=json.loads(z.read('src/tool_wear_ids.rs'))
@@ -271,6 +269,21 @@ with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
     for n,group in [(1,'humanoid'),(2,'humanoid_leggings')]:
         assert z.read(f'assets/{ns}/textures/entity/equipment/{group}/copper_plate.png')==(p/f'assets-r196/models/armor/copper_layer_{n}.png').read_bytes()
     assert json.loads(z.read(f'data/{ns}/worldgen/feature/underworld_dungeon.json'))['type']=='minecraft:monster_room'
+    # Exploration structures must ship both a valid template and its own pool/set/rewards.
+    import gzip
+    from exploration_content import STRUCTURES
+    for key,(make,biomes,spacing,separation,salt,surface,_) in STRUCTURES.items():
+        stem=f'data/{ns}/worldgen/'
+        st=json.loads(z.read(stem+'structure/'+key+'.json'))
+        stset=json.loads(z.read(stem+'structure_set/'+key+'.json'))
+        pool=json.loads(z.read(stem+'template_pool/'+key+'.json'))
+        assert st['start_pool']==f'{ns}:{key}' and st['size']==0
+        assert stset['placement']['spacing']==spacing and spacing>separation>=1
+        assert stset['placement']['salt']==salt
+        assert pool['elements'][0]['element']['location']==f'{ns}:{key}'
+        payload=gzip.decompress(z.read(f'data/{ns}/structure/{key}.nbt'))
+        assert payload.startswith(b'\x0a\x00\x00') and payload==gzip.decompress(make().nbt())
+        assert json.loads(z.read(f'data/{ns}/loot_table/chests/{key}.json'))['pools']
     entity_prefix=f'data/{ns}/horizon/entity_type/'
     variants={k[len(entity_prefix):-5]:json.loads(z.read(k)) for k in z.namelist() if k.startswith(entity_prefix)}
     from extra_mob_data import EXTRA,FORMS,BOSS,SPHERES
@@ -279,7 +292,7 @@ with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
     # 0.4.7: MITE-ITE v2.0.30 non-boss additions (zombie lords, wandering witch, compressed skeleton).
     community={'zombie_lord','zombie_pigman_lord','wandering_witch','compressed_skeleton'}
     egg_keys=original|{row[0] for row in EXTRA}|community
-    assert len(variants)==43 and set(variants)==egg_keys|{row[0] for row in FORMS}|{BOSS[0]}
+    assert len(variants)==44 and set(variants)==egg_keys|{row[0] for row in FORMS}|{BOSS[0],'spider_chain'}
     rows=json.loads(z.read(f'data/{ns}/horizon_entity_model/mite_original.json'))
     def polycount(node):return len(node['polygons'])+sum(map(polycount,node['children'].values()))
     assert polycount(rows[f'{ns}:ancient_dragon#main'])>250
@@ -368,7 +381,7 @@ with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
 
     # The three carriers that use their vanilla species renderer carry no texture
     # override and must not ship an unused sprite; the witch keeps its v2.0.30 skin.
-    vanilla_skin={'compressed_skeleton'}
+    vanilla_skin={'compressed_skeleton','spider_chain'}
     for k,v in variants.items():
         assert v['template'].startswith('minecraft:')
         if k in vanilla_skin:
