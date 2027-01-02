@@ -20,7 +20,7 @@ with zipfile.ZipFile(out/'贝爷生存.hmod','w',zipfile.ZIP_DEFLATED,compressle
     z.writestr('horizon-mod.toml',manifest)
     z.writestr('mod.wasm',w)
     z.writestr('Cargo.toml',(p/'Cargo.toml').read_text().replace('../buildenv/horizon/','.horizon/sdk/api/'))
-    for x in [p/'Cargo.lock',p/'README.zh.md',p/'LICENSE',*(p/'src').glob('*.rs')]:
+    for x in [p/'Cargo.lock',p/'README.zh.md',p/'LICENSE',p/'icon.png',*(p/'src').glob('*.rs')]:
         z.write(x,x.relative_to(p))
     for x in sorted((p/'pack').rglob('*')):
         if x.is_file():z.write(x,x.relative_to(p/'pack'))

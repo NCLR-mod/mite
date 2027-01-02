@@ -10,6 +10,8 @@ assert 'p.food_rules(h)' in _hud and 'let icons=(cap+1)/2;' in _hud
 assets=next((p/'upstream').glob('MITE-ITE-*'))/'src/assets/minecraft'
 with zipfile.ZipFile(p/'output/贝爷生存.hmod') as z:
     assert z.testzip() is None
+    assert z.read('icon.png') == (p/'icon.png').read_bytes()
+    assert z.read('icon.png')[:8] == b'\x89PNG\r\n\x1a\n'
     m=tomllib.loads(z.read('horizon-mod.toml').decode())
     assert m['id']==ns and m.get('name')=='贝爷生存' and not m.get('requires') and m['version']==tomllib.loads((p/'horizon-mod.toml').read_text())['version']
     registered=json.loads(z.read('src/tool_wear_ids.rs'))
